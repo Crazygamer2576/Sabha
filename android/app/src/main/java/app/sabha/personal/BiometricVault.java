@@ -22,7 +22,9 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /** Opt-in local copy of the private-sync passphrase. A strong biometric must
  * authorize EACH AES-GCM operation; the key is device-bound and never backed up.
- * A separate signed server challenge still precedes each biometric unlock. */
+ * This device-only unlock never writes a ritual receipt or earns biometric
+ * points. The web caller checks the signed-in account; the manual passphrase
+ * remains the recovery path when a key is unavailable or invalidated. */
 @CapacitorPlugin(name="SabhaBiometricVault")
 public final class BiometricVault extends Plugin {
     private final AtomicBoolean prompting=new AtomicBoolean(false);
@@ -73,7 +75,7 @@ public final class BiometricVault extends Plugin {
             SecretKey key=(SecretKey)ks.getKey(a,null);
             Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.ENCRYPT_MODE,key);
             getActivity().runOnUiThread(()->{
-                try{prompt("Save private sync for fingerprint",(dialog,which)->{
+                try{prompt("Save private sync on this phone",(dialog,which)->{
                     java.util.Arrays.fill(plaintext,(byte)0);
                     if(prompting.getAndSet(false))call.reject("Not saved; use your passphrase.");
                 }).authenticate(new BiometricPrompt.CryptoObject(cipher),new CancellationSignal(),getActivity().getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){

@@ -69,6 +69,27 @@ public class SiteUpdateTest {
             app.delete();
         } finally {assets.delete();dir.delete();}
     }
+    @Test public void olderLiveWebsiteCannotMaskDeviceOnlyBiometricSyncUnlock() throws Exception {
+        String oldJs="SabhaBiometricProof SabhaBiometricVault";
+        String newJs=oldJs+" data-sync-biometric-policy device-local-v1";
+        String files="[{\"path\":\"index.html\",\"size\":1,\"sha256\":\""+hash("x")+
+            "\"},{\"path\":\"recover.html\",\"size\":2,\"sha256\":\""+hash("ok")+
+            "\"},{\"path\":\"assets/app.js\",\"size\":"+newJs.length()+",\"sha256\":\""+hash(newJs)+"\"}]";
+        Object manifest=parse("{\"schema\":\"sabha-site-bundle-v1\",\"version\":\""+hash(files)+
+            "\",\"files\":"+files+"}");
+        File dir=Files.createTempDirectory("sabha-local-biometric-cache-test").toFile();
+        File assets=new File(dir,"assets");assertTrue(assets.mkdir());
+        Method supports=SiteUpdate.class.getDeclaredMethod("supportsLocalSyncBiometrics",File.class,manifest.getClass());
+        supports.setAccessible(true);
+        try {
+            File app=new File(assets,"app.js");
+            Files.write(app.toPath(),oldJs.getBytes(StandardCharsets.UTF_8));
+            assertFalse((Boolean)supports.invoke(null,dir,manifest));
+            Files.write(app.toPath(),newJs.getBytes(StandardCharsets.UTF_8));
+            assertTrue((Boolean)supports.invoke(null,dir,manifest));
+            app.delete();
+        } finally {assets.delete();dir.delete();}
+    }
     @Test public void verifiesEveryCachedAssetAndRejectsCorruption() throws Exception {
         String files="[{\"path\":\"index.html\",\"size\":1,\"sha256\":\""+hash("x")+
             "\"},{\"path\":\"recover.html\",\"size\":2,\"sha256\":\""+hash("ok")+"\"}]";

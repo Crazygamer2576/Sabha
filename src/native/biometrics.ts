@@ -75,38 +75,34 @@ export async function revokeBiometric():Promise<void>{
  const id=await account();
  const status=await endpoint({action:'status'});
  if(typeof status.key_id==='string')await endpoint({action:'revoke',key_id:status.key_id});
- // Keep the old local key if server revocation failed. If there was no registered
- // server key, this only removes an orphan left by a rejected enrollment.
+ // Keep the old local key if server revocation failed. This removes ONLY the
+ // ritual-proof key. The separately opted-in device-only private-sync vault
+ // remains until the owner removes it at the private-sync unlock screen.
  await native.forgetLocalKey({account:id});
- await vault.forget({account:id});
 }
 export async function hasBiometricSyncUnlock():Promise<boolean>{
  if(Capacitor.getPlatform()!=='android')return false;
  const id=await account();
  return (await vault.availability({account:id})).saved===true;
 }
+// This is an opt-in, DEVICE-ONLY unlock of the owner's encrypted private-sync
+// passphrase, not a ritual punch and not proof of a Google-attested key. The
+// authenticated online account still has to be checked before opening the
+// account-bound Android Keystore vault; Android requires BIOMETRIC_STRONG with
+// a CryptoObject on every encryption/decryption. Never call a punch endpoint.
 export async function saveBiometricSyncUnlock(passphrase:string):Promise<void>{
  const id=await account();
- const status=await biometricStatus();
- if(!status.strong||!status.enrolledKey||!status.keyId)
-   throw new Error('Register a verified biometric key first at the phone QR screen.');
+ if(!(await native.capability({account:id})).strong)
+   throw new Error('Strong biometrics are unavailable on this phone. Use your private sync passphrase.');
  if(passphrase.length<12)throw new Error('Private sync passphrase too short.');
  await vault.save({account:id,passphrase});
 }
 export async function unlockBiometricSync():Promise<string>{
  const id=await account();
- const status=await biometricStatus();
- if(!status.strong||!status.enrolledKey||!status.keyId)
-   throw new Error('Server-verified biometrics unavailable. Use the private sync passphrase.');
+ if(!(await native.capability({account:id})).strong)
+   throw new Error('Strong biometrics are unavailable on this phone. Use your private sync passphrase.');
  if(!(await vault.availability({account:id})).saved)
    throw new Error('No saved biometric private-sync unlock. Use your passphrase.');
- const nonce=await challenge('unlock');
- const proof=await native.sign({account:id,kind:'unlock',nonce});
- if(typeof proof.signature!=='string')throw new Error('No authorized signature. Use your passphrase.');
- const {data,error}=await client!.functions.invoke('biometric-unlock',{
-   body:{nonce,key_id:status.keyId,signature:proof.signature},
- });
- if(error||data?.verified!==true)throw new Error('Server did not verify this biometric unlock. Use your passphrase.');
  const opened=await vault.unlock({account:id});
  if(typeof opened.passphrase!=='string'||opened.passphrase.length<12)
    throw new Error('Private-sync unlock failed. Use your passphrase.');

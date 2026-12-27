@@ -292,7 +292,7 @@ export function setupRitualGate(enter: () => void, preview: () => void): void {
         catch(err){setError(`${errorText(err)} No punch was recorded. QR remains available.`);}
         finally{busy=false;}break;
       case 'biometric-revoke':
-        if(!window.confirm('Remove this account’s registered biometric key from the server and this phone? QR will still work.'))break;
+        if(!window.confirm('Remove this account’s server-verified punch key from the server and this phone? QR will still work. This does not remove your separate phone-only private-sync biometric unlock.'))break;
         busy=true;stopCamera();setError('Revoking biometric key…');
         try{await revokeBiometric();setError('Biometric key removed. Set it up again or use QR.');}
         catch(err){setError(`Revocation could not be confirmed: ${errorText(err)} Use QR.`);}

@@ -156,6 +156,15 @@ public final class SiteUpdate {
         }
         return proof&&vault;
     }
+    /** v1.22.1's device-local sync unlock must not be rolled back by the
+     * older live website bundle (which still requires server attestation). */
+    private static boolean supportsLocalSyncBiometrics(File dir,Manifest manifest) throws IOException {
+        for(Asset asset:manifest.assets)if(asset.name.endsWith(".js")){
+            String js=new String(read(new FileInputStream(new File(dir,asset.name)),asset.size),StandardCharsets.UTF_8);
+            if(js.contains("data-sync-biometric-policy")&&js.contains("device-local-v1"))return true;
+        }
+        return false;
+    }
     private static void delete(File file) {
         if(file.isDirectory()){
             File[] children=file.listFiles();if(children!=null)for(File child:children)delete(child);
@@ -180,6 +189,7 @@ public final class SiteUpdate {
             if(installedCode(context)>=17&&!supportsWidgets(dir,manifest))return null;
             if(installedCode(context)>=18&&!supportsReminders(dir,manifest))return null;
             if(installedCode(context)>=20&&!supportsBiometrics(dir,manifest))return null;
+            if(installedCode(context)>=1022001&&!supportsLocalSyncBiometrics(dir,manifest))return null;
             return dir;
         }catch(Exception ignored){return null;}
     }
@@ -216,6 +226,7 @@ public final class SiteUpdate {
             if(installedCode(context)>=17&&!supportsWidgets(dir,manifest))return "unavailable";
             if(installedCode(context)>=18&&!supportsReminders(dir,manifest))return "unavailable";
             if(installedCode(context)>=20&&!supportsBiometrics(dir,manifest))return "unavailable";
+            if(installedCode(context)>=1022001&&!supportsLocalSyncBiometrics(dir,manifest))return "unavailable";
             if(!context.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit()
                 .putString(KEY,manifest.version)
                 .putInt(KEY_APK_CODE,installedCode(context)).commit())return "unavailable";

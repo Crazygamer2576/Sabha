@@ -670,15 +670,15 @@ export function setupEncryptedSync(continueIntoSabha:()=>void):void {
   // If returning to the same live session, keep the in-memory passphrase only.
   if (cipher && userId) {continueIntoSabha();return;}
   const overlay=document.createElement('div');overlay.className='sync-unlock';
-  overlay.innerHTML=`<div class="sync-unlock-card"><span class="sync-eyebrow">SABHA · PRIVATE SYNC</span>
+  overlay.innerHTML=`<div class="sync-unlock-card" data-sync-biometric-policy="device-local-v1"><span class="sync-eyebrow">SABHA · PRIVATE SYNC</span>
     <h1>Keep the originals yours.</h1><p>The four original apps stay unchanged. Their stored data is encrypted on this device before it is sent to your account.</p>
     <form id="sync-unlock-form" novalidate>
       <label>Private sync passphrase <input id="sync-pass" type="password" autocomplete="off" enterkeyhint="go" minlength="12" placeholder="At least 12 characters"></label>
       <div id="sync-repeat-wrap" hidden><label>Repeat new passphrase <input id="sync-repeat" type="password" autocomplete="off" enterkeyhint="go"></label></div>
-      ${Capacitor.getPlatform()==='android'?'<label><input id="sync-biometric-remember" type="checkbox"> After manual unlock, save passphrase on this phone behind strong biometrics (opt in)</label>':''}
+      ${Capacitor.getPlatform()==='android'?'<label><input id="sync-biometric-remember" type="checkbox"> After manual unlock, save this passphrase on this phone behind strong biometrics (opt in; device-only, not a ritual punch)</label>':''}
       <button id="sync-unlock-button" type="submit" disabled>Unlock and sync</button>
     </form>
-    ${Capacitor.getPlatform()==='android'?'<button id="sync-biometric-unlock" type="button" hidden>Use verified biometric private-sync unlock</button><button id="sync-biometric-forget" type="button" hidden>Remove saved biometric sync unlock</button>':''}
+    ${Capacitor.getPlatform()==='android'?'<button id="sync-biometric-unlock" type="button" hidden>Unlock private sync with phone biometric</button><button id="sync-biometric-forget" type="button" hidden>Remove saved phone biometric sync unlock</button>':''}
     <button id="sync-unlock-signout" type="button">Sign out without unlocking</button><p class="sync-error" role="alert"></p>
     <small>This is NOT your account password. Use the SAME passphrase on your phone and laptop. Do not send it to anyone. If you lose it, your encrypted cloud copy cannot be recovered.</small></div>`;
   document.body.appendChild(overlay);
@@ -712,7 +712,7 @@ export function setupEncryptedSync(continueIntoSabha:()=>void):void {
   let fresh=false;
   overlay.querySelector<HTMLButtonElement>('#sync-biometric-unlock')?.addEventListener('click',async()=>{
     if(!ready||fresh||unlockBusy)return;
-    unlockBusy=true;message('Verifying your saved-session account and strong biometric with the server…');
+    unlockBusy=true;message('Checking your account, then asking Android to unlock this phone’s saved passphrase…');
     try{
       const pass=await unlockBiometricSync();
       passInput.value=pass;
