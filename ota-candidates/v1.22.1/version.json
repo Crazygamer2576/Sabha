@@ -1,0 +1,16 @@
+{
+  "package": "app.sabha.personal",
+  "version": "1.22.1",
+  "versionCode": 1022001,
+  "changelog": "Private-sync biometric unlock TEST: after signing in and manually unlocking private sync, you may opt in to a phone-only strong-biometric unlock on this device. It does not count as a biometric punch or award points. QR check-in and the manual private-sync passphrase remain available. Server-verified biometric punch enrollment is still being diagnosed.",
+  "arm64_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.1/sabha-arm64-v8a.apk",
+  "arm32_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.1/sabha-armeabi-v7a.apk",
+  "sha256": {
+    "arm64-v8a": "fe3fd40baca292dbe0521c7ce1f251a995438ab029793c45cf7aad6e4ed02b24",
+    "armeabi-v7a": "fe3fd40baca292dbe0521c7ce1f251a995438ab029793c45cf7aad6e4ed02b24"
+  },
+  "size": {
+    "arm64-v8a": 4956839,
+    "armeabi-v7a": 4956839
+  }
+}

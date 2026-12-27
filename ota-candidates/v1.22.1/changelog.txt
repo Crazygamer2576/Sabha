@@ -1,0 +1,1 @@
+Private-sync biometric unlock TEST: after signing in and manually unlocking private sync, you may opt in to a phone-only strong-biometric unlock on this device. It does not count as a biometric punch or award points. QR check-in and the manual private-sync passphrase remain available. Server-verified biometric punch enrollment is still being diagnosed.
