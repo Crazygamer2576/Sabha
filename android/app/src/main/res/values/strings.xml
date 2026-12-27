@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sabha</string>
+    <string name="title_activity_main">Sabha</string>
+    <string name="package_name">app.sabha.personal</string>
+    <string name="custom_url_scheme">app.sabha.personal</string>
+    <string name="focus_service_name">Sabha optional focus</string>
+    <string name="focus_service_description">Only when you opt in, Sabha notices which app opens and sends selected nonessential apps to Home during your chosen IST hours. It does not read screen text. System dialer, alarm, emergency and Settings apps are excluded. Calls inside a selected third-party app may be interrupted; do not select it if needed. You can disable this service at any time.</string>
+    <string name="todo_widget_description">Sabha original To-Do tasks; pending ticks apply after unlocking</string>
+    <string name="planner_widget_description">Sabha original Planner battles for today; pending ticks apply after unlocking</string>
+</resources>

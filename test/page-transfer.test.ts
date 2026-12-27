@@ -1,0 +1,23 @@
+import { expect,it } from 'vitest';
+import 'fake-indexeddb/auto';
+import { webcrypto } from 'node:crypto';
+import { PrivateCipher } from '../src/ritual/sync-crypto';
+import { listPageRescue,savePageRescue } from '../src/ritual/page-rescue';
+import { exportPageRecovery,importPageRecovery } from '../src/ritual/page-transfer';
+Object.defineProperty(globalThis,'crypto',{value:webcrypto,configurable:true});
+it('exports encrypted physical-page reports and imports as choices, never replacing active values',async()=>{
+  const account='page-transfer-test-user',cipher=new PrivateCipher('PageReportsPrivatePassphrase2026!');
+  await savePageRescue(account,cipher,[{source:'this device',days:{'2026-10-31':50}}]);
+  const text=await exportPageRecovery(account,cipher);
+  expect(text).not.toContain('"2026-10-31"');
+  const before=(await listPageRescue(account)).length;
+  const invalid=JSON.parse(text);
+  invalid.copies.push({source:'this device',cipher:{salt:'bad',nonce:'bad',ciphertext:'bad'}});
+  await expect(importPageRecovery(account,cipher,JSON.stringify(invalid))).rejects.toThrow();
+  expect((await listPageRescue(account)).length).toBe(before);
+  await expect(importPageRecovery('another-account',cipher,text)).rejects.toThrow('different account');
+  await expect(importPageRecovery(account,new PrivateCipher('WrongPageReportPassphrase2026!'),text)).rejects.toThrow();
+  expect(await importPageRecovery(account,cipher,text)).toBe(1);
+  expect((await listPageRescue(account)).length).toBe(before+1);
+  expect(await cipher.decryptPages(account,(await listPageRescue(account))[0]!.cipher)).toEqual({'2026-10-31':50});
+});

@@ -1,0 +1,50 @@
+{
+  "name": "sabha",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sabha: shared discipline core for Windows and Android",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5174",
+    "build": "tsc --noEmit && vite build && node scripts/write-release.mjs",
+    "preview": "vite preview --host 0.0.0.0 --port 4174",
+    "test": "vitest run",
+    "test:biometric:signature": "node --test supabase/functions/biometric-verifier/signature.test.mjs",
+    "test:originals:browser": "node test/integration-four-originals.mjs",
+    "test:diary:browser": "node test/integration-diary-writing.mjs",
+    "test:ritual:browser": "node test/integration-login-same-qr.mjs && node test/integration-account-wide-qr.mjs",
+    "test:signout:browser": "node test/integration-signout-four-originals.mjs && node test/integration-signout-race.mjs && node test/integration-two-tab-signout.mjs && node test/integration-night-safe-signout.mjs && node test/integration-production-logout.mjs",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "audit:site": "node scripts/audit-site-release.mjs",
+    "android:sync": "npm run build && cap sync android",
+    "desktop": "npm run build && electron .",
+    "package:windows": "npm run build && node scripts/package-windows.mjs",
+    "package:windows:installer": "npm run build && node scripts/package-windows-installer.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.9",
+    "@electron/packager": "^20.3.0",
+    "@peculiar/asn1-android": "^3.3.0",
+    "@peculiar/asn1-schema": "^3.3.0",
+    "@peculiar/x509": "^3.1.0",
+    "@types/node": "^26.6.5",
+    "electron": "^45.0.0",
+    "electron-builder": "26.18.1",
+    "fake-indexeddb": "^6.2.7",
+    "jsdom": "^25.0.1",
+    "playwright": "^1.64.1",
+    "reflect-metadata": "^0.2.2",
+    "typescript": "^5.6.3",
+    "vite": "^7.1.9",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.9",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.9",
+    "@supabase/supabase-js": "^2.109.0",
+    "jsqr": "^1.4.0"
+  },
+  "main": "desktop/main.cjs"
+}

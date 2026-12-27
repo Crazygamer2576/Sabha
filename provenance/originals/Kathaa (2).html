@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0f0a">
+<title>कथा — Reading Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Comfortaa:wght@600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1a0f0a;--night-2:#24160f;--maroon:#6e1b1b;--maroon-2:#4e1212;
+  --gold:#d4a73c;--gold-2:#b8862a;--paper:#f3e3c3;--paper-2:#ead6af;--line:#d9c49c;
+  --ink:#3a2418;--ink-2:#8a7258;--accent:#7a1f1f;--success:#5c7a3a;--danger:#9a2b20;--indigo:#3d4f8a;
+  --serif:"Crimson Pro",Georgia,serif;--head:"Comfortaa","Segoe UI",sans-serif;
+  --deva:"Noto Serif Devanagari","Nirmala UI",serif;--title:"Yatra One",serif;
+  --lh:35px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:var(--serif);color:var(--ink);background-color:var(--night);font-size:17px;line-height:1.5;
+  background-image:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23d4a73c' stroke-opacity='.07'%3E%3Ccircle cx='60' cy='60' r='44'/%3E%3Ccircle cx='60' cy='60' r='30'/%3E%3Ccircle cx='0' cy='0' r='30'/%3E%3Ccircle cx='120' cy='0' r='30'/%3E%3Ccircle cx='0' cy='120' r='30'/%3E%3Ccircle cx='120' cy='120' r='30'/%3E%3C/g%3E%3C/svg%3E"),
+   radial-gradient(ellipse at 50% 0%,rgba(110,27,27,.35),transparent 60%);
+  background-attachment:fixed}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+.hi{font-family:var(--deva)}
+.app{max-width:1000px;margin:0 auto;padding:12px 12px 60px;min-height:100vh}
+@media(min-width:700px){.app{padding:20px 24px 60px}}
+
+/* top bar */
+.top{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:4px 2px 14px;color:var(--paper)}
+.top .brand{justify-self:center;cursor:pointer;background:none;border:none;padding:4px 10px;border-radius:10px;text-align:center}
+.top .brand:hover{background:rgba(212,167,60,.12)}
+.brand{font-family:var(--title);font-size:32px;color:var(--gold);text-decoration:none;line-height:1}
+.brand small{font-family:var(--head);font-size:10px;color:var(--ink-2);letter-spacing:1.5px;text-transform:uppercase;margin-left:8px;vertical-align:middle}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--gold);flex-shrink:0}
+.icon-btn:hover{background:rgba(212,167,60,.12)}
+.icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* book frame */
+.frame{background:var(--paper);border:2px solid var(--gold);border-radius:4px 14px 14px 4px;box-shadow:-10px 0 0 var(--maroon-2),0 20px 50px rgba(0,0,0,.5);overflow:hidden;margin-left:10px}
+.frame-head{background:linear-gradient(90deg,var(--maroon),var(--maroon-2));color:var(--gold);text-align:center;padding:12px 50px;font-family:var(--deva);font-weight:700;font-size:20px;position:relative;border-bottom:1px solid var(--gold-2)}
+.frame-head:before{content:"❁ "}
+.frame-head .back{position:absolute;left:6px;top:50%;transform:translateY(-50%)}
+.frame-head .edit{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+.frame-body{padding:18px 18px 22px}
+@media(min-width:700px){.frame-body{padding:24px 30px 28px}}
+.frame-foot{border-top:1px solid var(--line);padding:10px 18px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+h1{font-family:var(--head);font-size:20px;color:var(--accent);letter-spacing:.5px}
+.sub{color:var(--ink-2);font-style:italic}
+.orn{font-family:var(--head);font-weight:700;color:var(--accent);text-align:center;letter-spacing:1px;font-size:16px;margin:4px 0 14px}
+.orn:before,.orn:after{content:" ❧ ";color:var(--gold-2)}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:880px){.grid.three{grid-template-columns:1fr 1fr 1fr}}
+.tile{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:12px 14px;background:rgba(255,250,235,.55);border:1px solid var(--line);border-radius:10px;transition:border-color .12s,transform .12s}
+.tile:hover{border-color:var(--gold-2);transform:translateY(-1px)}
+.num{width:42px;height:42px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--deva);font-weight:700;color:var(--accent);border:2px dotted var(--gold-2);background:var(--paper-2)}
+.tile.on .num{background:var(--maroon);color:var(--gold);border-style:solid;border-color:var(--gold)}
+.t-hi{font-family:var(--deva);font-weight:600;color:var(--accent);font-size:16px;line-height:1.3}
+.t-en{font-weight:600}
+.hint{font-size:14px;color:var(--ink-2)}
+.grow{flex:1;min-width:0}
+.empty{text-align:center;color:var(--ink-2);font-style:italic;padding:28px 10px}
+
+/* grantha shelf */
+.shelf{display:grid;gap:22px;grid-template-columns:1fr}
+@media(min-width:720px){.shelf{grid-template-columns:1fr 1fr}}
+.grantha{position:relative;display:block;width:100%;text-align:center;padding:26px 34px 22px;border-radius:6px;cursor:pointer;
+  color:var(--paper);border:2px solid var(--gold-2);transition:transform .15s,box-shadow .15s;
+  box-shadow:0 3px 0 rgba(0,0,0,.35),0 6px 0 rgba(0,0,0,.25),0 9px 0 rgba(0,0,0,.18),0 16px 30px rgba(0,0,0,.5);
+  background-image:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23d4a73c' stroke-opacity='.14'%3E%3Cpath d='M0 36h72M36 0v72'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E"),
+   linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.22))}
+.grantha:hover{transform:translateY(-3px);box-shadow:0 3px 0 rgba(0,0,0,.35),0 6px 0 rgba(0,0,0,.25),0 9px 0 rgba(0,0,0,.18),0 22px 40px rgba(0,0,0,.6)}
+.grantha:before,.grantha:after{content:"";position:absolute;top:-6px;bottom:-6px;width:9px;border:2px solid var(--gold-2);border-radius:5px;background:linear-gradient(90deg,#3a2414,#5a3a20,#3a2414)}
+.grantha:before{left:14px}
+.grantha:after{right:14px}
+.g-bind{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,transparent 14px 26px);opacity:.25;pointer-events:none}
+.g-om{font-family:var(--deva);color:var(--gold);font-size:15px;letter-spacing:4px;opacity:.9}
+.g-hi{font-family:var(--deva);font-weight:700;font-size:30px;color:var(--gold);line-height:1.25;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.g-en{font-family:var(--head);font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--paper);margin-top:2px}
+.g-auth{font-style:italic;font-size:15px;color:var(--paper-2);margin-top:6px}
+.g-desc{font-size:14px;color:var(--paper-2);opacity:.85;margin-top:2px}
+.g-rule{width:120px;height:1px;background:var(--gold-2);opacity:.6;margin:10px auto}
+.g-stats{display:flex;justify-content:center;gap:18px;font-family:var(--head);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);flex-wrap:wrap}
+.g-stats b{display:block;font-family:var(--deva);font-size:18px;color:var(--paper);letter-spacing:0}
+.grantha.add{background:transparent;border-style:dashed;box-shadow:none;color:var(--gold);display:flex;align-items:center;justify-content:center;gap:10px;min-height:120px;font-family:var(--deva);font-size:18px}
+.grantha.add:before,.grantha.add:after{display:none}
+.grantha.add svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--gold-2);background:var(--paper);font-family:var(--head);font-size:13px;font-weight:700;color:var(--accent)}
+.btn:hover{background:var(--paper-2)}
+.btn.primary{background:var(--maroon);color:var(--gold);border-color:var(--maroon)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.block{width:100%;justify-content:center}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+
+/* notebook spread */
+.spread{display:grid;grid-template-columns:1fr}
+@media(min-width:760px){.spread{grid-template-columns:1fr 1fr}.spread .pg+.pg{border-left:1px solid var(--line)}}
+.pg{padding:20px 20px 16px;position:relative}
+@media(max-width:759px){.spread .pg+.pg{border-top:1px dashed var(--line)}}
+.pg-title{font-family:var(--head);font-weight:700;color:var(--accent);text-align:center;letter-spacing:1px;margin-bottom:14px}
+.pg-title:before,.pg-title:after{content:" ❧ ";color:var(--gold-2)}
+.lined{width:100%;border:none;outline:none;background:transparent;font-family:var(--serif);font-size:18px;color:var(--ink);
+  line-height:var(--lh);background-image:linear-gradient(transparent calc(var(--lh) - 1px),var(--line) calc(var(--lh) - 1px));background-size:100% var(--lh);background-attachment:local;resize:vertical;padding:0 4px}
+.lined::placeholder,.headline::placeholder{color:#b49c7c;font-style:italic}
+textarea.lined{min-height:calc(var(--lh) * 10)}
+.headline{width:100%;border:none;border-bottom:1.5px solid var(--ink-2);background:transparent;outline:none;font-family:var(--serif);font-style:italic;font-size:18px;padding:6px 4px;margin-bottom:18px}
+.savebar{padding:4px 20px 20px;border-bottom:1px solid var(--line)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding:10px 14px 0;border-bottom:1px solid var(--line);background:var(--paper-2)}
+.tabs button{font-family:var(--head);font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px 8px 0 0;color:var(--ink-2);border:1px solid transparent;border-bottom:none}
+.tabs button.on{background:var(--paper);color:var(--accent);border-color:var(--line)}
+.tabs button .hi{margin-right:4px;font-size:13px}
+
+/* pointer lists (words, questions, theories, conclusions) */
+.addrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch;margin-bottom:16px}
+.addrow .fields{display:flex;flex-direction:column;gap:6px}
+.addrow input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fbf3df;outline:none}
+.addrow input:focus{border-color:var(--gold-2)}
+.wlist{display:flex;flex-direction:column;gap:8px}
+.witem{display:flex;gap:10px;align-items:flex-start;padding:10px 13px;border:1px solid var(--line);border-left:4px solid var(--gold-2);border-radius:8px;background:rgba(255,250,235,.55)}
+.witem .mark{font-family:var(--deva);color:var(--gold-2);font-size:18px;line-height:1.35;flex-shrink:0}
+.witem .w{font-weight:600;font-size:18px}
+.witem .mn{color:#5a3d2a;font-size:16px}
+.witem .act{display:flex;gap:4px;flex-shrink:0;margin-left:auto}
+.witem .act button{font-family:var(--head);font-size:11px;color:var(--ink-2);padding:3px 8px;border-radius:5px;white-space:nowrap}
+.witem .act button:hover{background:var(--paper-2);color:var(--accent)}
+.witem.q{border-left-color:var(--maroon)}
+.witem.q.done{border-left-color:var(--success)}
+.witem.q.done .w{color:var(--ink-2)}
+.witem.q.done .mark{color:var(--success)}
+.witem.t{border-left-color:var(--indigo)}
+.witem.t .mark{color:var(--indigo)}
+.witem.c{border-left-color:var(--success)}
+.witem.c .mark{color:var(--success)}
+.witem.c .w{font-weight:400;font-style:italic}
+.ans{margin-top:6px;padding:6px 0 0;border-top:1px dashed var(--line);color:#5a3d2a;white-space:pre-wrap;font-size:16px}
+.ans b{font-family:var(--head);font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--success)}
+.ans.ev b{color:var(--indigo)}
+.qcount{font-family:var(--head);font-size:12px;color:var(--ink-2);text-align:center;margin-bottom:12px;letter-spacing:.5px}
+
+/* saved entries */
+.entry{border:1px solid var(--line);border-left:4px solid var(--maroon);border-radius:8px;padding:12px 14px;background:rgba(255,250,235,.5)}
+.entry h4{font-style:italic;font-weight:600;font-size:18px}
+.entry .m{font-family:var(--head);font-size:11px;color:var(--ink-2);margin:2px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.entry .b{white-space:pre-wrap;word-wrap:break-word}
+.entry .c{white-space:pre-wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:#5a3d2a}
+.entry .a{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.entry .a button{font-family:var(--head);font-size:12px;color:var(--ink-2);padding:3px 8px;border-radius:5px}
+.entry .a button:hover{background:var(--paper-2);color:var(--accent)}
+.list{display:flex;flex-direction:column;gap:10px}
+.bar{height:5px;background:var(--paper-2);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--maroon),var(--gold))}
+
+/* drawer */
+.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:84vw;z-index:41;background:var(--paper);border-right:2px solid var(--gold);transform:translateX(-104%);transition:transform .25s;overflow-y:auto}
+.drawer.open{transform:none}
+.drawer-head{background:linear-gradient(135deg,var(--maroon),var(--maroon-2));padding:22px 18px;color:var(--gold)}
+.drawer-head .brand{font-size:36px}
+.d-label{font-family:var(--head);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-2);padding:14px 18px 4px}
+.d-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 18px;font-size:16px}
+.d-item:hover,.d-item.on{background:var(--paper-2);color:var(--accent)}
+.d-item .hi{margin-left:auto;font-size:13px;color:var(--accent)}
+.dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+
+/* sheets */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:560px;border-top:4px solid var(--gold);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:14px}}
+.sheet h3{font-family:var(--head);color:var(--accent);margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-family:var(--head);font-size:11px;font-weight:700;color:var(--ink-2);text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fbf3df;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--gold-2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:28px;height:28px;border-radius:50%;border:2px solid transparent}
+.swatches button.on{border-color:var(--ink)}
+textarea.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:130px}
+.warn{background:rgba(154,43,32,.1);border:1px solid var(--danger);color:var(--danger);border-radius:8px;padding:10px;font-size:14px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:var(--maroon);color:var(--gold);border:1px solid var(--gold);padding:8px 16px;border-radius:99px;font-size:14px;z-index:60;white-space:nowrap}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="app">
+  <div class="top">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="brand" data-go="#/" title="Home">कथा<small>Kathaa</small></button>
+    <span></span>
+  </div>
+  <main id="view"></main>
+</div>
+<input type="file" id="importFile" accept="application/json,.json,text/plain" class="hidden">
+<div id="overlay"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- storage that survives blocked localStorage ---------- */
+var store=(function(){var mem={},ok=false;try{localStorage.setItem('__k','1');localStorage.removeItem('__k');ok=true}catch(e){}
+  return{ok:ok,get:function(k){if(ok){try{return localStorage.getItem(k)}catch(e){}}return mem.hasOwnProperty(k)?mem[k]:null},
+    set:function(k,v){mem[k]=v;if(ok){try{localStorage.setItem(k,v)}catch(e){}}}}})();
+var KEY='kathaa.v2';
+
+/* ---------- Mahabharata: 18 parvas + upa-parvas ---------- */
+var PARVAS=[['Adi','आदि','The Beginning'],['Sabha','सभा','The Assembly Hall'],['Aranyaka','आरण्यक','The Forest'],['Virata','विराट',"Virata's Court"],
+ ['Udyoga','उद्योग','The Preparations'],['Bhishma','भीष्म',"Bhishma's Battle"],['Drona','द्रोण',"Drona's Battle"],['Karna','कर्ण',"Karna's Battle"],
+ ['Shalya','शल्य',"Shalya's Battle"],['Sauptika','सौप्तिक','The Night Raid'],['Stri','स्त्री','The Women'],['Shanti','शान्ति','Peace'],
+ ['Anushasana','अनुशासन','The Instructions'],['Ashvamedhika','आश्वमेधिक','The Horse Sacrifice'],['Ashramavasika','आश्रमवासिक','The Hermitage'],
+ ['Mausala','मौसल','The Clubs'],['Mahaprasthanika','महाप्रस्थानिक','The Great Departure'],['Svargarohana','स्वर्गारोहण','The Ascent to Heaven']];
+var UPA=[
+ ['Anukramanika','Parvasamgraha','Poushya','Pouloma','Astika','Adivamshavatarana','Sambhava','Jatugriha','Hidimbavadha','Bakavadha','Chaitraratha','Svayamvara','Vaivahika','Viduragamana','Rajyalabha','Arjunavanavasa','Subhadraharana','Haranaharana','Khandavadaha'],
+ ['Sabhakriya','Lokapala Sabhakhyana','Rajasuyarambha','Jarasandhavadha','Digvijaya','Rajasuyika','Arghabhiharana','Shishupalavadha','Dyuta'],
+ ['Aranyaka','Kirmiravadha','Kairata','Indralokabhigamana','Tirthayatra','Jatasuravadha','Yakshayuddha','Ajagara','Markandeya Samasya','Draupadi-Satyabhama Samvada','Ghoshayatra','Mrigasvapnodbhava','Vrihidraunika','Draupadiharana','Kundalaharana','Araneya'],
+ ['Vairata','Kichakavadha','Goharana','Vaivahika'],
+ ['Sainyodyoga','Sanjayayana','Prajagara','Sanatsujata','Yanasandhi','Bhagavadyana','Sainyaniryana','Ulukadutagamana','Rathatiratha Samkhya','Ambopakhyana'],
+ ['Jambukhanda Vinirmana','Bhumi','Bhagavad Gita','Bhishmavadha'],
+ ['Dronabhisheka','Samshaptakavadha','Abhimanyuvadha','Pratijna','Jayadrathavadha','Ghatotkachavadha','Dronavadha','Narayanastramoksha'],
+ ['Karna'],['Shalyavadha','Hradapravesha','Tirthayatra','Gadayuddha'],['Sauptika','Aishika'],
+ ['Jalapradanika','Strivilapa','Shraddha'],['Rajadharma','Apaddharma','Mokshadharma'],['Danadharma','Bhishmasvargarohana'],
+ ['Ashvamedhika','Anugita'],['Ashramavasa','Putradarshana','Naradagamana'],['Mausala'],['Mahaprasthanika'],['Svargarohana']];
+var COLORS=['#7a1f1f','#c2552b','#d4a73c','#5c7a3a','#2f6f73','#3d4f8a','#6b3f7a','#4a3b2e'];
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id)}
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36)}
+function pad(n){return n<10?'0'+n:''+n}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function deva(n){return String(n).replace(/\d/g,function(d){return '०१२३४५६७८९'[+d]})}
+function fmtDate(iso){var p=String(iso||'').split('-').map(Number);try{return new Date(p[0],p[1]-1,p[2]).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return iso}}
+function find(arr,id){for(var i=0;i<(arr||[]).length;i++)if(arr[i].id===id)return arr[i];return null}
+function pagesOf(n){return n.from&&n.to?Math.max(0,n.to-n.from+1):(n.from||n.to?1:0)}
+function stripBullet(l){return l.replace(/^\s*[-•*–]\s*/,'').trim()}
+function splitLines(v){return v.split('\n').map(stripBullet).filter(Boolean)}
+function splitPair(l,max){var m=l.match(new RegExp('^(.{1,'+max+'}?)\\s*[—:–]\\s+(.*)$'));return m?[m[1].trim(),m[2].trim()]:[l,'']}
+
+/* ---------- data ---------- */
+function mkSubs(i){return UPA[i].map(function(n){return{id:uid(),name:n+' Parva',notes:[]}})}
+function mbhBook(){return{id:'mbh',title:'The Mahabharata',titleHi:'महाभारत',author:'Bibek Debroy (trans.)',desc:'Unabridged English translation in 10 volumes',year:'2010–2014',label:'Parva',labelHi:'पर्व',volumes:10,color:'#7a1f1f',
+  sections:PARVAS.map(function(p,i){return{id:'p'+(i+1),name:p[0]+' Parva',nameHi:p[1]+' पर्व',sub:p[2],notes:[],subs:mkSubs(i)}})}}
+function normNote(n){n.id=n.id||uid();n.date=n.date||todayISO();n.from=+n.from||0;n.to=+n.to||0;n.volume=+n.volume||0;n.title=n.title||'';n.body=n.body||'';n.cont=n.cont||'';n.words=n.words||'';n.questions=n.questions||'';n.theories=n.theories||'';n.concl=n.concl||'';n.created=n.created||Date.now();return n}
+/* words: {id, word, meaning} */
+function migWords(v){if(Array.isArray(v))return v.map(function(w){w.id=w.id||uid();w.word=w.word||'';w.meaning=w.meaning||'';return w});
+  if(typeof v==='string'&&v.trim())return splitLines(v).map(function(l){var p=splitPair(l,60);return{id:uid(),word:p[0],meaning:p[1]}});
+  return[]}
+/* questions: {id, q, a, done} */
+function migQs(v){if(Array.isArray(v))return v.map(function(q){q.id=q.id||uid();q.q=q.q||'';q.a=q.a||'';q.done=!!q.done;return q});
+  if(typeof v==='string'&&v.trim())return splitLines(v).map(function(l){return{id:uid(),q:l,a:'',done:false}});
+  return[]}
+/* theories: {id, t, ev} */
+function migTheories(v){if(Array.isArray(v))return v.map(function(t){t.id=t.id||uid();t.t=t.t||t.text||'';t.ev=t.ev||'';return t});
+  if(typeof v==='string'&&v.trim())return splitLines(v).map(function(l){var p=splitPair(l,80);return{id:uid(),t:p[0],ev:p[1]}});
+  return[]}
+/* conclusions: {id, text} */
+function migConcl(v){if(Array.isArray(v))return v.map(function(c){c.id=c.id||uid();c.text=c.text||c.t||'';return c});
+  if(typeof v==='string'&&v.trim())return splitLines(v).map(function(l){return{id:uid(),text:l}});
+  return[]}
+function normPage(s){s.words=migWords(s.words);s.questions=migQs(s.questions);s.theories=migTheories(s.theories);s.concl=migConcl(s.concl)}
+function freshPage(d){d.notes=[];d.words=[];d.questions=[];d.theories=[];d.concl=[];return d}
+function ensureMbh(d){var b=find(d.books,'mbh');if(!b){d.books.unshift(mbhBook());return}
+  var fresh=mbhBook(),old=b.sections||[],used=[];
+  b.sections=fresh.sections.map(function(fs,i){var key=PARVAS[i][0].toLowerCase(),m=null;
+    old.forEach(function(s){if(m||used.indexOf(s)>=0)return;var nm=String(s.name||'').toLowerCase();
+      if(s.id===fs.id||nm.indexOf(key)===0||(i===2&&nm.indexOf('vana')===0))m=s});
+    if(!m)return fs;used.push(m);m.id=fs.id;m.name=fs.name;m.nameHi=m.nameHi||fs.nameHi;m.sub=m.sub||fs.sub;m.notes=m.notes||[];
+    if(!m.subs||!m.subs.length)m.subs=fs.subs;return m});
+  old.forEach(function(s){if(used.indexOf(s)<0)b.sections.push(s)});
+  b.label='Parva';b.labelHi='पर्व';b.volumes=b.volumes||10;
+  if(!b.desc)b.desc='Unabridged English translation in 10 volumes';if(!b.year)b.year='2010–2014'}
+function normalize(d){if(!d||!Array.isArray(d.books))return null;ensureMbh(d);
+  d.books.forEach(function(b){b.id=b.id||uid();b.title=b.title||'Untitled';b.label=b.label||'Chapter';b.volumes=+b.volumes||0;b.color=b.color||COLORS[0];b.desc=b.desc||'';b.year=b.year||'';b.sections=b.sections||[];
+    b.sections.forEach(function(s,i){s.id=s.id||uid();s.notes=(s.notes||[]).map(normNote);normPage(s);
+      if(b.id==='mbh'&&!s.subs&&/^p\d+$/.test(s.id)&&UPA[+s.id.slice(1)-1])s.subs=mkSubs(+s.id.slice(1)-1);
+      (s.subs||[]).forEach(function(u){u.id=u.id||uid();u.notes=(u.notes||[]).map(normNote);normPage(u)})})});
+  d.version=5;return d}
+var db=(function(){try{var d=normalize(JSON.parse(store.get(KEY)));if(d)return d}catch(e){}return normalize({version:5,books:[mbhBook()]})})();
+function save(){store.set(KEY,JSON.stringify(db))}
+save();
+function allIn(s){var a=s.notes.slice();(s.subs||[]).forEach(function(u){a=a.concat(u.notes)});return a}
+function sum(arr){return arr.reduce(function(a,n){return a+pagesOf(n)},0)}
+function lastOf(notes){var m=null;notes.forEach(function(n){if(!m||n.date+n.created>m.date+m.created)m=n});return m}
+
+/* ---------- icons ---------- */
+var I={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'};
+function frame(title,backTo,editAct,body,foot){
+  return '<div class="frame"><div class="frame-head">'+(backTo?'<button class="icon-btn back" data-go="'+backTo+'">'+I.back+'</button>':'')+title+
+   (editAct?'<button class="icon-btn edit" '+editAct+'>'+I.pen+'</button>':'')+'</div><div class="frame-body">'+body+'</div>'+(foot?'<div class="frame-foot">'+foot+'</div>':'')+'</div>'}
+
+/* ---------- router ---------- */
+var view=$('view');
+function parts(){return location.hash.replace(/^#\/?/,'').split('/').filter(Boolean)}
+function go(h){closeDrawer();if(location.hash===h)route();else location.hash=h}
+function route(){var p=parts();closeSheet();window.scrollTo(0,0);
+  if(!p[0])library();
+  else if(p[0]==='book'&&p.length===2)bookView(p[1]);
+  else if(p[0]==='book'&&p.length===3)sectionView(p[1],p[2]);
+  else if(p[0]==='book'&&p.length===4)notebook(p[1],p[2],p[3]);
+  else if(p[0]==='settings')settings();
+  else location.hash='#/'}
+window.addEventListener('hashchange',route);
+function getBook(id){return find(db.books,id)}
+
+document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-go],[data-act]'):null;if(!el)return;
+  if(el.hasAttribute('data-go')){e.preventDefault();go(el.getAttribute('data-go'));return}
+  var f=ACT[el.getAttribute('data-act')];if(f){e.preventDefault();e.stopPropagation();f(el.getAttribute('data-a'),el.getAttribute('data-b'),el.getAttribute('data-c'))}});
+var ACT={bookForm:function(a){bookForm(a)},secForm:function(a,b){secForm(a,b)},subForm:function(a,b,c){subForm(a,b,c)},
+ close:function(){closeSheet()},exportFile:exportFile,copyBackup:copyBackup,pasteBackup:pasteBackup,importFile:function(){$('importFile').click()},
+ erase:function(){confirmBox('Erase everything?','All books and notes on this device will be deleted.',function(){db=normalize({version:5,books:[mbhBook()]});save();go('#/')})},
+ tab:function(a){tab=a;route()},
+ wordForm:function(a){wordForm(a)},
+ delWord:function(a){confirmBox('Delete this word?','',function(){var p=curPage();p.words=p.words.filter(function(x){return x.id!==a});save();route()})},
+ qForm:function(a){qForm(a)},
+ qToggle:function(a){var q=find(curPage().questions,a);if(q){q.done=!q.done;save();route()}},
+ delQ:function(a){confirmBox('Delete this question?','',function(){var p=curPage();p.questions=p.questions.filter(function(x){return x.id!==a});save();route()})},
+ thForm:function(a){thForm(a)},
+ delTh:function(a){confirmBox('Delete this theory?','',function(){var p=curPage();p.theories=p.theories.filter(function(x){return x.id!==a});save();route()})},
+ cForm:function(a){cForm(a)},
+ delC:function(a){confirmBox('Delete this conclusion?','',function(){var p=curPage();p.concl=p.concl.filter(function(x){return x.id!==a});save();route()})},
+ editNote:function(id){editing=id;route()},
+ delNote:function(id){confirmBox('Delete this entry?','This cannot be undone.',function(){var c=curPage();c.notes=c.notes.filter(function(n){return n.id!==id});save();toast('हटाया · Deleted');route()})}};
+
+/* ---------- drawer ---------- */
+var drawer=$('drawer'),dbg=$('drawerBg');
+function openDrawer(){var p=parts();
+  drawer.innerHTML='<div class="drawer-head"><div class="brand">कथा</div><div style="font-style:italic;margin-top:6px;color:var(--paper)">पढ़ें · लिखें · याद रखें</div></div>'+
+  '<button class="d-item '+(!p[0]?'on':'')+'" data-go="#/">Library<span class="hi">पुस्तकालय</span></button>'+
+  '<div class="d-label">Books · पुस्तकें</div>'+db.books.map(function(b){return '<button class="d-item '+(p[1]===b.id?'on':'')+'" data-go="#/book/'+b.id+'"><span class="dot" style="background:'+b.color+'"></span>'+esc(b.titleHi||b.title)+'</button>'}).join('')+
+  '<button class="d-item" data-act="bookForm">+ Add book<span class="hi">नई पुस्तक</span></button>'+
+  '<div class="d-label">App</div><button class="d-item '+(p[0]==='settings'?'on':'')+'" data-go="#/settings">Settings<span class="hi">सेटिंग्स</span></button>'+
+  '<button class="d-item" data-act="exportFile">Quick backup<span class="hi">बैकअप</span></button>'+
+  '<div class="d-label">'+(store.ok?'✓ Saved on this device':'⚠ Storage blocked — export before closing')+'</div>';
+  drawer.classList.add('open');dbg.classList.add('open')}
+function closeDrawer(){drawer.classList.remove('open');dbg.classList.remove('open')}
+$('menuBtn').addEventListener('click',function(){drawer.classList.contains('open')?closeDrawer():openDrawer()});
+dbg.addEventListener('click',closeDrawer);
+
+/* ---------- library ---------- */
+function library(){
+  var body='<div class="orn">Pustakaalay</div><div class="shelf">'+db.books.map(function(b){
+    var ns=[];b.sections.forEach(function(s){ns=ns.concat(allIn(s))});
+    var done=b.sections.filter(function(s){return allIn(s).length}).length;
+    return '<button class="grantha" style="background-color:'+b.color+'" data-go="#/book/'+b.id+'"><span class="g-bind"></span>'+
+     '<div class="g-om">॥ श्री ॥</div>'+
+     (b.titleHi?'<div class="g-hi">'+esc(b.titleHi)+'</div>':'')+
+     '<div class="g-en">'+esc(b.title)+'</div>'+
+     (b.author?'<div class="g-auth">'+esc(b.author)+(b.year?' · '+esc(b.year):'')+'</div>':'')+
+     (b.desc?'<div class="g-desc">'+esc(b.desc)+'</div>':'')+
+     '<div class="g-rule"></div>'+
+     '<div class="g-stats"><span><b>'+b.sections.length+'</b>'+esc(b.label)+'s</span>'+
+      (b.volumes?'<span><b>'+b.volumes+'</b>Volumes</span>':'')+
+      '<span><b>'+ns.length+'</b>Entries</span><span><b>'+sum(ns)+'</b>Pages</span>'+
+      '<span><b>'+done+'/'+b.sections.length+'</b>Begun</span></div></button>'}).join('')+
+   '<button class="grantha add" data-act="bookForm">'+I.plus+'नई पुस्तक · Add a book</button></div>';
+  view.innerHTML=frame('पुस्तकालय',null,null,body)}
+
+/* ---------- book ---------- */
+function bookView(bid){var b=getBook(bid);if(!b)return go('#/');
+  var body='<div class="orn">'+esc(b.title)+'</div>'+(b.sections.length?'<div class="grid three">'+b.sections.map(function(s,i){var ns=allIn(s);
+    return '<button class="tile '+(ns.length?'on':'')+'" data-go="#/book/'+b.id+'/'+s.id+'"><div class="num">'+deva(i+1)+'</div><div class="grow">'+
+      (s.nameHi?'<div class="t-hi">'+esc(s.nameHi)+'</div>':'')+'<div class="t-en">'+esc(s.name)+'</div>'+
+      '<div class="hint">'+(s.subs?s.subs.length+' upa-parvas · ':'')+ns.length+' entries</div></div></button>'}).join('')+'</div>'
+    :'<div class="empty">No '+esc(b.label.toLowerCase())+'s yet.</div>');
+  view.innerHTML=frame(esc(b.titleHi||b.title),'#/','data-act="bookForm" data-a="'+b.id+'"',body,
+    '<span class="hint">'+esc(b.author||'')+'</span><button class="btn" data-act="secForm" data-a="'+b.id+'">'+I.plus+'Add '+esc(b.label.toLowerCase())+'</button>')}
+
+/* ---------- parva ---------- */
+function sectionView(bid,sid){var b=getBook(bid),s=b&&find(b.sections,sid);if(!s)return go(b?'#/book/'+bid:'#/');
+  if(!s.subs)return notebook(bid,sid,'_');
+  var offset=0;for(var i=0;i<b.sections.length&&b.sections[i]!==s;i++)offset+=(b.sections[i].subs||[]).length;
+  var body='<div class="orn">'+esc(s.name)+'</div><div class="sub" style="text-align:center;margin:-8px 0 16px">'+esc(s.sub||'')+'</div>'+
+   '<div class="grid">'+s.subs.map(function(u,j){var last=lastOf(u.notes);
+     return '<button class="tile '+(u.notes.length?'on':'')+'" data-go="#/book/'+b.id+'/'+s.id+'/'+u.id+'"><div class="num">'+deva(offset+j+1)+'</div><div class="grow">'+
+      '<div class="t-en">'+esc(u.name)+'</div><div class="hint">'+(u.notes.length?u.notes.length+' entries · '+sum(u.notes)+' pp · '+fmtDate(last.date):'Not begun')+'</div></div></button>'}).join('')+'</div>'+
+   '<div style="margin-top:14px"><button class="tile" data-go="#/book/'+b.id+'/'+s.id+'/_"><div class="num">॥</div><div class="grow"><div class="t-en">General notes on '+esc(s.name)+'</div><div class="hint">'+s.notes.length+' entries</div></div></button></div>';
+  var idx=b.sections.indexOf(s),pv=b.sections[idx-1],nx=b.sections[idx+1];
+  view.innerHTML=frame(esc(s.nameHi||s.name),'#/book/'+b.id,'data-act="secForm" data-a="'+b.id+'" data-b="'+s.id+'"',body,
+   (pv?'<button class="btn" data-go="#/book/'+b.id+'/'+pv.id+'">← '+esc(pv.nameHi||pv.name)+'</button>':'<span></span>')+
+   '<button class="btn" data-act="subForm" data-a="'+b.id+'" data-b="'+s.id+'">'+I.plus+'Upa-parva</button>'+
+   (nx?'<button class="btn" data-go="#/book/'+b.id+'/'+nx.id+'">'+esc(nx.nameHi||nx.name)+' →</button>':'<span></span>'))}
+
+/* ---------- notebook ---------- */
+var editing=null,ctx={},tab='k';
+function curPage(){var b=getBook(ctx.b),s=find(b.sections,ctx.s);return ctx.u==='_'?s:find(s.subs,ctx.u)}
+var TABS=[['k','कथा','Kahaani'],['words','शब्द','Naye Shabd'],['questions','प्रश्न','Prashn'],['theories','सिद्धांत','Siddhant'],['concl','निष्कर्ष','Nishkarsh']];
+function hasContent(p,k){return Array.isArray(p[k])?p[k].length:!!p[k]}
+function actBtns(editAct,delAct,id,editLbl){return '<div class="act"><button data-act="'+editAct+'" data-a="'+id+'">'+(editLbl||'Edit')+'</button><button data-act="'+delAct+'" data-a="'+id+'">Delete</button></div>'}
+function notebook(bid,sid,uidx){var b=getBook(bid),s=b&&find(b.sections,sid);if(!s)return go('#/');
+  var page=uidx==='_'?s:find(s.subs,uidx);if(!page)return go('#/book/'+bid+'/'+sid);
+  if(ctx.u!==uidx||ctx.s!==sid){editing=null;tab='k'}ctx={b:bid,s:sid,u:uidx};
+  var n=editing?find(page.notes,editing):null;
+  var title=uidx==='_'?(s.nameHi||s.name):esc(page.name);
+  var tabbar='<div class="tabs">'+TABS.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-act="tab" data-a="'+t[0]+'"><span class="hi">'+t[1]+'</span>'+t[2]+((t[0]!=='k'&&hasContent(page,t[0]))?' ●':'')+'</button>'}).join('')+'</div>';
+  var inner;
+  if(tab==='k'){
+    inner='<div class="spread"><div class="pg"><div class="pg-title">Aaj Ki Kahaani</div>'+
+      '<input class="headline" id="nh" placeholder="Title" value="'+esc(n?n.title:'')+'">'+
+      '<textarea class="lined" id="nb">'+esc(n?n.body:'')+'</textarea></div>'+
+     '<div class="pg"><div class="pg-title">Kahaani Jaari…</div><textarea class="lined" id="nc" style="min-height:calc(var(--lh) * 12.5)">'+esc(n?n.cont:'')+'</textarea></div></div>'+
+     '<div class="savebar"><button class="btn primary block" id="save">सहेजें · Save entry</button></div>';
+    var notes=page.notes.slice().sort(function(a,c){return a.date<c.date?1:a.date>c.date?-1:c.created-a.created});
+    var sec=function(lbl,v){return v?'<div class="c"><b style="font-family:var(--head);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-2)">'+lbl+'</b><br>'+esc(v)+'</div>':''};
+    inner+='<div style="padding:4px 18px 20px"><div class="orn" style="margin-top:6px">Pichhli Kahaaniyaan</div>'+(notes.length?'<div class="list">'+notes.map(function(x){
+      return '<div class="entry"><h4>'+esc(x.title||'Untitled')+'</h4><div class="m">'+fmtDate(x.date)+(x.volume?' · Vol '+x.volume:'')+(x.from?' · pp. '+x.from+'–'+(x.to||'?'):'')+'</div>'+
+       '<div class="b">'+esc(x.body)+'</div>'+(x.cont?'<div class="c">'+esc(x.cont)+'</div>':'')+
+       sec('New words',x.words)+sec('Questions',x.questions)+sec('Theories',x.theories)+sec('Conclusion',x.concl)+
+       '<div class="a"><button data-act="editNote" data-a="'+x.id+'">Edit</button><button data-act="delNote" data-a="'+x.id+'">Delete</button></div></div>'}).join('')+'</div>':'<div class="empty">No entries yet — write the first one above.</div>')+'</div>';
+  }else if(tab==='words'){
+    inner='<div class="pg"><div class="pg-title">Naye Shabd · New Words</div>'+
+     '<div class="addrow"><div class="fields"><input id="aw" placeholder="Word · शब्द"><input id="am" placeholder="Meaning, where you met it… (optional)"></div><button class="btn primary" id="addw">+ Add</button></div>'+
+     (page.words.length?'<div class="wlist">'+page.words.map(function(w){
+       return '<div class="witem"><span class="mark">❖</span><div class="grow"><div class="w">'+esc(w.word)+'</div>'+(w.meaning?'<div class="mn">'+esc(w.meaning)+'</div>':'')+'</div>'+
+        actBtns('wordForm','delWord',w.id)+'</div>'}).join('')+'</div>'
+      :'<div class="empty">No words collected yet — add the first one above.</div>')+'</div>';
+  }else if(tab==='questions'){
+    var open=page.questions.filter(function(q){return !q.done}).length;
+    inner='<div class="pg"><div class="pg-title">Prashn · Questions</div>'+
+     (page.questions.length?'<div class="qcount">'+open+' open · '+(page.questions.length-open)+' answered</div>':'')+
+     '<div class="addrow"><div class="fields"><input id="aq" placeholder="What are you wondering? · प्रश्न"></div><button class="btn primary" id="addq">+ Ask</button></div>'+
+     (page.questions.length?'<div class="wlist">'+page.questions.slice().sort(function(a,b){return a.done-b.done}).map(function(q){
+       return '<div class="witem q'+(q.done?' done':'')+'"><span class="mark">'+(q.done?'✔':'?')+'</span><div class="grow"><div class="w">'+esc(q.q)+'</div>'+
+        (q.a?'<div class="ans"><b>Uttar · Answer</b><br>'+esc(q.a)+'</div>':'')+'</div>'+
+        '<div class="act"><button data-act="qForm" data-a="'+q.id+'">'+(q.a?'Edit':'Answer')+'</button><button data-act="qToggle" data-a="'+q.id+'">'+(q.done?'Reopen':'Done')+'</button><button data-act="delQ" data-a="'+q.id+'">Delete</button></div></div>'}).join('')+'</div>'
+      :'<div class="empty">No questions yet — every good reader has some.</div>')+'</div>';
+  }else if(tab==='theories'){
+    inner='<div class="pg"><div class="pg-title">Siddhant · Theories</div>'+
+     '<div class="addrow"><div class="fields"><input id="at" placeholder="Your theory… · सिद्धांत"><input id="ae" placeholder="Evidence, why you think so… (optional)"></div><button class="btn primary" id="addt">+ Add</button></div>'+
+     (page.theories.length?'<div class="wlist">'+page.theories.map(function(t){
+       return '<div class="witem t"><span class="mark">✦</span><div class="grow"><div class="w">'+esc(t.t)+'</div>'+
+        (t.ev?'<div class="ans ev"><b>Pramaan · Evidence</b><br>'+esc(t.ev)+'</div>':'')+'</div>'+
+        actBtns('thForm','delTh',t.id,t.ev?'Edit':'Evidence')+'</div>'}).join('')+'</div>'
+      :'<div class="empty">No theories yet — what do you think is really going on?</div>')+'</div>';
+  }else{
+    inner='<div class="pg"><div class="pg-title">Nishkarsh · Conclusions</div>'+
+     '<div class="addrow"><div class="fields"><input id="ac" placeholder="A takeaway, a lesson, a verdict… · निष्कर्ष"></div><button class="btn primary" id="addc">+ Add</button></div>'+
+     (page.concl.length?'<div class="wlist">'+page.concl.map(function(c){
+       return '<div class="witem c"><span class="mark">॥</span><div class="grow"><div class="w">'+esc(c.text)+'</div></div>'+
+        actBtns('cForm','delC',c.id)+'</div>'}).join('')+'</div>'
+      :'<div class="empty">No conclusions yet — they come when the kathaa settles in.</div>')+'</div>';
+  }
+  view.innerHTML='<div class="frame"><div class="frame-head"><button class="icon-btn back" data-go="'+(s.subs?'#/book/'+bid+'/'+sid:'#/book/'+bid)+'">'+I.back+'</button>'+
+    (uidx==='_'?esc(title):'<span class="hi">'+esc(s.nameHi||s.name)+'</span> · '+title)+
+    (uidx!=='_'?'<button class="icon-btn edit" data-act="subForm" data-a="'+bid+'" data-b="'+sid+'" data-c="'+uidx+'">'+I.pen+'</button>':'')+'</div>'+tabbar+
+    (n&&tab==='k'?'<div style="background:var(--paper-2);padding:6px 18px;font-size:14px;font-style:italic">Editing an entry — <a href="#" data-act="editNote" data-a="">cancel</a></div>':'')+inner+'</div>';
+  function wireAdd(btn,inputs,fn){ $(btn).onclick=fn;
+    inputs.forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')fn()})});$(inputs[0]).focus()}
+  if(tab==='k'){
+    $('save').onclick=function(){var body=$('nb').value,cont=$('nc').value,head=$('nh').value.trim();
+      if(!head&&!body.trim()&&!cont.trim())return $('nb').focus();
+      if(n){n.title=head;n.body=body;n.cont=cont}
+      else page.notes.push({id:uid(),title:head,body:body,cont:cont,date:todayISO(),from:0,to:0,volume:0,created:Date.now()});
+      editing=null;save();toast('सहेजा · Saved');route()};
+    if(!n)$('nb').focus();
+  }else if(tab==='words'){
+    wireAdd('addw',['aw','am'],function(){var w=$('aw').value.trim();if(!w)return $('aw').focus();
+      page.words.unshift({id:uid(),word:w,meaning:$('am').value.trim()});save();toast('सहेजा · Saved');route()});
+  }else if(tab==='questions'){
+    wireAdd('addq',['aq'],function(){var q=$('aq').value.trim();if(!q)return $('aq').focus();
+      page.questions.unshift({id:uid(),q:q,a:'',done:false});save();toast('सहेजा · Saved');route()});
+  }else if(tab==='theories'){
+    wireAdd('addt',['at','ae'],function(){var t=$('at').value.trim();if(!t)return $('at').focus();
+      page.theories.unshift({id:uid(),t:t,ev:$('ae').value.trim()});save();toast('सहेजा · Saved');route()});
+  }else{
+    wireAdd('addc',['ac'],function(){var c=$('ac').value.trim();if(!c)return $('ac').focus();
+      page.concl.unshift({id:uid(),text:c});save();toast('सहेजा · Saved');route()});
+  }}
+
+/* ---------- item edit sheets ---------- */
+function wordForm(id){var p=curPage(),w=find(p.words,id);if(!w)return;
+  sheet('<h3>Edit word</h3><div class="field"><label>Word · शब्द</label><input id="ew" value="'+esc(w.word)+'"></div>'+
+   '<div class="field"><label>Meaning / context</label><textarea id="em" style="min-height:80px">'+esc(w.meaning)+'</textarea></div>'+
+   '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ok">Save</button></div>');
+  $('ew').focus();
+  $('ok').onclick=function(){var v=$('ew').value.trim();if(!v)return $('ew').focus();
+    w.word=v;w.meaning=$('em').value.trim();save();closeSheet();toast('सहेजा · Saved');route()}}
+function qForm(id){var p=curPage(),q=find(p.questions,id);if(!q)return;
+  sheet('<h3>'+(q.a?'Edit question':'Answer the question')+'</h3>'+
+   '<div class="field"><label>Prashn · Question</label><textarea id="eq" style="min-height:60px">'+esc(q.q)+'</textarea></div>'+
+   '<div class="field"><label>Uttar · Answer</label><textarea id="ea" style="min-height:110px" placeholder="What did you find out?">'+esc(q.a)+'</textarea></div>'+
+   '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ok">Save</button></div>');
+  (q.a?$('eq'):$('ea')).focus();
+  $('ok').onclick=function(){var v=$('eq').value.trim();if(!v)return $('eq').focus();
+    q.q=v;q.a=$('ea').value.trim();if(q.a)q.done=true;save();closeSheet();toast('सहेजा · Saved');route()}}
+function thForm(id){var p=curPage(),t=find(p.theories,id);if(!t)return;
+  sheet('<h3>'+(t.ev?'Edit theory':'Add evidence')+'</h3>'+
+   '<div class="field"><label>Siddhant · Theory</label><textarea id="et" style="min-height:60px">'+esc(t.t)+'</textarea></div>'+
+   '<div class="field"><label>Pramaan · Evidence</label><textarea id="ee" style="min-height:110px" placeholder="What in the text supports this?">'+esc(t.ev)+'</textarea></div>'+
+   '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ok">Save</button></div>');
+  (t.ev?$('et'):$('ee')).focus();
+  $('ok').onclick=function(){var v=$('et').value.trim();if(!v)return $('et').focus();
+    t.t=v;t.ev=$('ee').value.trim();save();closeSheet();toast('सहेजा · Saved');route()}}
+function cForm(id){var p=curPage(),c=find(p.concl,id);if(!c)return;
+  sheet('<h3>Edit conclusion</h3>'+
+   '<div class="field"><label>Nishkarsh · Conclusion</label><textarea id="ec" style="min-height:100px">'+esc(c.text)+'</textarea></div>'+
+   '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ok">Save</button></div>');
+  $('ec').focus();
+  $('ok').onclick=function(){var v=$('ec').value.trim();if(!v)return $('ec').focus();
+    c.text=v;save();closeSheet();toast('सहेजा · Saved');route()}}
+
+/* ---------- forms ---------- */
+function bookForm(bid){closeDrawer();var b=bid?getBook(bid):null,color=b?b.color:COLORS[db.books.length%COLORS.length];
+  sheet('<h3>'+(b?'Edit book':'New book · नई पुस्तक')+'</h3>'+
+   '<div class="field"><label>Title</label><input id="bt" value="'+esc(b?b.title:'')+'" placeholder="e.g. The Ramayana"></div>'+
+   '<div class="field"><label>Hindi / Devanagari title</label><input id="bth" value="'+esc(b?b.titleHi||'':'')+'" placeholder="e.g. रामायण"></div>'+
+   '<div class="field"><label>Author / Translator</label><input id="ba" value="'+esc(b?b.author||'':'')+'" placeholder="e.g. Bibek Debroy (trans.)"></div>'+
+   '<div class="field"><label>Description — shown on the cover</label><input id="bd" value="'+esc(b?b.desc||'':'')+'" placeholder="e.g. Unabridged translation in 3 volumes"></div>'+
+   '<div class="two"><div class="field"><label>Year / Edition</label><input id="by" value="'+esc(b?b.year||'':'')+'" placeholder="e.g. 2017"></div><div class="field"><label>Volumes</label><input type="number" id="bv" value="'+(b&&b.volumes||'')+'" placeholder="0"></div></div>'+
+   '<div class="field"><label>Division name (Parva / Kanda / Chapter…)</label><input id="bl" value="'+esc(b?b.label:'Chapter')+'"></div>'+
+   '<div class="field"><label>Cover colour</label><div class="swatches" id="sw">'+COLORS.map(function(c){return '<button type="button" data-c="'+c+'" style="background:'+c+'" class="'+(c===color?'on':'')+'"></button>'}).join('')+'</div></div>'+
+   '<div class="actions">'+(b&&b.id!=='mbh'?'<button class="btn danger" id="del" style="margin-right:auto">Delete</button>':'')+'<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ok">Save</button></div>');
+  $('sw').onclick=function(e){var c=e.target.getAttribute('data-c');if(!c)return;color=c;[].forEach.call($('sw').children,function(x){x.classList.toggle('on',x.getAttribute('data-c')===c)})};
+  $('ok').onclick=function(){var t=$('bt').value.trim();if(!t)return $('bt').focus();
+    var d={title:t,titleHi:$('bth').value.trim(),author:$('ba').value.trim(),desc:$('bd').value.trim(),year:$('by').value.trim(),label:$('bl').value.trim()||'Chapter',volumes:+$('bv').value||0,color:color};
+    if(b){for(var k in d)b[k]=d[k];save();closeSheet();route()}else{d.id=uid();d.sections=[];db.books.push(d);save();closeSheet();go('#/book/'+d.id)}};
+  if($('del'))$('del').onclick=function(){confirmBox('Delete "'+b.title+'"?','All its notes will be removed.',function(){db.books=db.books.filter(function(x){return x!==b});save();go('#/')})}}
+function secForm(bid,sid){var b=getBook(bid),s=sid?find(b.sections,sid):null;
+  sheet('<h3>'+(s?'Edit ':'New ')+esc(b.label.toLowerCase())+'</h3><div class="field"><label>Name</label><input id="sn" value="'+esc(s?s.name:'')+'"></div>'+
+   '<div class="two"><div class="field"><label>Hindi name</label><input id="snh" value="'+esc(s?s.nameHi||'':'')+'"></div><div class="field"><label>Subtitle</label><input id="ss" value="'+esc(s?s.sub||'':'')+'"></div></div>'+
+   '<div class="actions">'+(s?'<button class="btn danger" id="del" style="margin-right:auto">Delete</button>':'')+'<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ok">Save</button></div>');
+  $('sn').focus();
+  $('ok').onclick=function(){var nm=$('sn').value.trim();if(!nm)return;var d={name:nm,nameHi:$('snh').value.trim(),sub:$('ss').value.trim()};
+    if(s){for(var k in d)s[k]=d[k]}else{d.id=uid();freshPage(d);b.sections.push(d)}save();closeSheet();route()};
+  if($('del'))$('del').onclick=function(){confirmBox('Delete "'+s.name+'"?','Its notes will be removed too.',function(){b.sections=b.sections.filter(function(x){return x!==s});save();go('#/book/'+b.id)})}}
+function subForm(bid,sid,uidx){var s=find(getBook(bid).sections,sid),u=uidx?find(s.subs,uidx):null;
+  sheet('<h3>'+(u?'Edit upa-parva':'Add upa-parva')+'</h3><div class="field"><label>Name</label><input id="un" value="'+esc(u?u.name:'')+'" placeholder="e.g. Nalopakhyana Parva"></div>'+
+   (u?'':'<div class="field"><label>Insert at position (1–'+(s.subs.length+1)+')</label><input type="number" id="up" value="'+(s.subs.length+1)+'"></div>')+
+   '<div class="actions">'+(u?'<button class="btn danger" id="del" style="margin-right:auto">Delete</button>':'')+'<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ok">Save</button></div>');
+  $('un').focus();
+  $('ok').onclick=function(){var nm=$('un').value.trim();if(!nm)return;
+    if(u)u.name=nm;else{var at=Math.max(1,Math.min(s.subs.length+1,+$('up').value||s.subs.length+1));s.subs.splice(at-1,0,freshPage({id:uid(),name:nm}))}
+    save();closeSheet();route()};
+  if($('del'))$('del').onclick=function(){confirmBox('Delete "'+u.name+'"?','Its '+u.notes.length+' entries will be removed.',function(){s.subs=s.subs.filter(function(x){return x!==u});save();go('#/book/'+bid+'/'+sid)})}}
+
+/* ---------- settings ---------- */
+function settings(){var n=0;db.books.forEach(function(b){b.sections.forEach(function(s){n+=allIn(s).length})});
+  view.innerHTML=frame('सेटिंग्स · Settings','#/',null,
+   (store.ok?'':'<div class="warn">⚠ This viewer blocks saving. Open the file in Chrome/Safari/Firefox, or export before closing.</div>')+
+   '<div class="orn">Data · Backup</div><p class="hint" style="margin-bottom:12px">Carry your notes to another device: export here, import there. If downloads are blocked, use Copy / Paste backup.</p>'+
+   '<div class="two"><button class="btn primary block" data-act="exportFile">Export file</button><button class="btn block" data-act="importFile">Import file</button>'+
+   '<button class="btn block" data-act="copyBackup">Copy backup</button><button class="btn block" data-act="pasteBackup">Paste backup</button></div>'+
+   '<p class="hint" style="margin-top:10px">'+db.books.length+' books · '+n+' entries</p>'+
+   '<div class="orn" style="margin-top:22px">Danger</div><button class="btn danger" data-act="erase">Erase all data</button>')}
+
+/* ---------- export / import ---------- */
+function backup(){return JSON.stringify({app:'kathaa',exported:new Date().toISOString(),version:5,books:db.books},null,2)}
+function exportFile(){closeDrawer();var j=backup();try{var u=URL.createObjectURL(new Blob([j],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='kathaa-backup-'+todayISO()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500);toast('निर्यात · Exported')}catch(e){showText(j)}}
+function copyBackup(){var j=backup();function fb(){showText(j)}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(j).then(function(){toast('कॉपी · Copied')},fb);else fb()}
+function showText(j){sheet('<h3>Backup text</h3><p class="hint">Select all and copy.</p><textarea class="code field" id="bk" readonly style="width:100%">'+esc(j)+'</textarea><div class="actions"><button class="btn primary" data-act="close">Done</button></div>');$('bk').select()}
+function pasteBackup(){sheet('<h3>Paste backup</h3><textarea class="code" id="ps" style="width:100%"></textarea><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ok">Continue</button></div>');$('ok').onclick=function(){importText($('ps').value)}}
+$('importFile').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){importText(r.result);e.target.value=''};r.readAsText(f)});
+function importText(t){var d;try{d=normalize(JSON.parse(String(t).trim()))}catch(e){}
+  if(!d)return confirmBox('Not a valid backup','That is not a कथा backup.',function(){});
+  sheet('<h3>Import backup</h3><p class="hint" style="margin-bottom:12px">'+d.books.length+' books found.</p><div class="list"><button class="btn primary block" id="mg">Merge with my notes</button><button class="btn danger block" id="rp">Replace everything</button><button class="btn block" data-act="close">Cancel</button></div>');
+  $('rp').onclick=function(){db=d;save();toast('आयात · Imported');go('#/')};
+  $('mg').onclick=function(){d.books.forEach(function(sb){var tb=getBook(sb.id);if(!tb)return db.books.push(sb);
+    sb.sections.forEach(function(ss){var ts=find(tb.sections,ss.id);if(!ts)return tb.sections.push(ss);
+      function mergePage(a,b){b.notes.forEach(function(n){if(!find(a.notes,n.id))a.notes.push(n)});
+        ['words','questions','theories','concl'].forEach(function(k){a[k]=a[k]||[];(b[k]||[]).forEach(function(it){if(!find(a[k],it.id))a[k].push(it)})})}
+      mergePage(ts,ss);(ss.subs||[]).forEach(function(su){var tu=ts.subs&&(find(ts.subs,su.id)||ts.subs.filter(function(x){return x.name===su.name})[0]);if(tu)mergePage(tu,su);else if(ts.subs)ts.subs.push(su)})})});
+    save();toast('जोड़ा · Merged');go('#/')}}
+
+/* ---------- ui ---------- */
+var overlay=$('overlay');
+function sheet(h){overlay.innerHTML='<div class="sheet-bg" id="sbg"><div class="sheet">'+h+'</div></div>';$('sbg').onclick=function(e){if(e.target.id==='sbg')closeSheet()}}
+function closeSheet(){overlay.innerHTML=''}
+function confirmBox(t,m,cb){sheet('<h3>'+esc(t)+'</h3>'+(m?'<p style="margin-bottom:14px">'+esc(m)+'</p>':'')+'<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="cf">OK</button></div>');$('cf').onclick=function(){closeSheet();cb()}}
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeSheet();closeDrawer()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&$('save'))$('save').click()});
+route();
+})();
+</script>
+</body>
+</html>

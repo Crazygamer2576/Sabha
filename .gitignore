@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.vite/
+coverage/
+*.log
+smoke-*.png
+.DS_Store
+.local/
+release/
+*.jks
+*.keystore
+# The owner's QR marker/image must never enter a public GitHub repository.
+wake-marker/
+android/.gradle/
+android/build/
+android/app/build/
+
+.env
+.env.*
+!.env.example

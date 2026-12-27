@@ -1,0 +1,137 @@
+name: Sabha Android APK test release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  android-release:
+    runs-on: ubuntu-24.04
+    # Tag pushes only. Protect who may push v* tags and who may edit this
+    # workflow: those permissions effectively control the test APK signing key.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android 35 SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Validate tag and calculate monotonic Android versionCode
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]]; then
+            echo 'Use a stable tag such as v1.22.0 (no prerelease tag).' >&2
+            exit 1
+          fi
+          CODE=$((10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 1000 + 10#${BASH_REMATCH[3]}))
+          if ((CODE <= 22 || CODE > 1000000000)); then
+            echo 'Version code must be newer than Sabha v22.' >&2
+            exit 1
+          fi
+          echo "SABHA_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "SABHA_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "SABHA_NAME=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Web, verifier and Android unit tests
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          WAKE_MARKER_BASE64: ${{ secrets.WAKE_MARKER_BASE64 }}
+          VITE_ORIGINAL_SYNC: 'true'
+          VITE_PAGE_SYNC: 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # A CI APK with absent web config would silently lose account access.
+          if [[ ! "$VITE_SUPABASE_URL" =~ ^https://[a-z0-9-]+\.supabase\.co/?$ ||
+                ! "$VITE_SUPABASE_PUBLISHABLE_KEY" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]]; then
+            echo 'Missing/invalid publishable Supabase URL or key secrets; no APK is safe to release.' >&2
+            exit 1
+          fi
+          if [[ -z "${WAKE_MARKER_BASE64:-}" ]]; then
+            echo 'Missing private QR marker secret; no APK may be released.' >&2
+            exit 1
+          fi
+          mkdir -p wake-marker
+          printf '%s' "$WAKE_MARKER_BASE64" | base64 --decode > wake-marker/marker.txt
+          if [[ ! -s wake-marker/marker.txt ]]; then
+            echo 'QR marker secret could not be decoded.' >&2
+            exit 1
+          fi
+          npm ci
+          npm run typecheck
+          npm test
+          node --test supabase/functions/biometric-verifier/*.test.mjs
+          npm run android:sync
+          npm run audit:site
+          (cd android && bash ./gradlew --no-daemon :app:testDebugUnitTest)
+      - name: Build split APKs with the existing v22 TEST signer
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then echo "Missing $name secret" >&2; exit 1; fi
+          done
+          KEYSTORE_FILE="$RUNNER_TEMP/sabha-release.jks"
+          export KEYSTORE_FILE
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          chmod 600 "$KEYSTORE_FILE"
+          (cd android && bash ./gradlew --no-daemon :app:assembleRelease \
+            -PSABHA_SPLIT_ABIS=true \
+            "-PSABHA_GITHUB_REPO=$GITHUB_REPOSITORY" \
+            "-PSABHA_VERSION_CODE=$SABHA_CODE" \
+            "-PSABHA_VERSION_NAME=$SABHA_NAME")
+          mkdir -p release
+          for abi in arm64-v8a armeabi-v7a; do
+            src="android/app/build/outputs/apk/release/app-$abi-release.apk"
+            dst="release/sabha-$abi.apk"
+            test -s "$src"
+            cp "$src" "$dst"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$dst" > "$RUNNER_TEMP/sabha-cert.txt"
+            # Deliberately TEST-only: reject a new key that would break an
+            # in-place update over the v22 candidate. Still verify the Poco's
+            # installed signer independently before activating the feed.
+            grep -iq '3eec32546ebbb9fb318bc6d71190d9bd2c65b8daac00a3595ca6aa44ff6e9978' "$RUNNER_TEMP/sabha-cert.txt"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$dst" > "$RUNNER_TEMP/sabha-package.txt"
+            grep -Fq "name='app.sabha.personal' versionCode='$SABHA_CODE' versionName='$SABHA_NAME'" "$RUNNER_TEMP/sabha-package.txt"
+          done
+          # Release notes for this tag, bounded again by the manifest writer.
+          PREVIOUS="$(git describe --tags --abbrev=0 "${SABHA_TAG}^" 2>/dev/null || true)"
+          if [[ -n "$PREVIOUS" ]]; then
+            git log -n 30 --format='- %s' "$PREVIOUS..$SABHA_TAG" > release/changelog.txt
+          else
+            printf 'Sabha %s Android test update.\n' "$SABHA_NAME" > release/changelog.txt
+          fi
+          node scripts/create-github-version.mjs release "$SABHA_TAG" "$GITHUB_REPOSITORY" "$SABHA_CODE"
+          (cd release && sha256sum sabha-arm64-v8a.apk sabha-armeabi-v7a.apk version.json > SHA256SUMS)
+      - name: Publish public TEST release after successful validation
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 'Sabha ${{ env.SABHA_TAG }} — TEST, NOT FINAL'
+          body_path: release/changelog.txt
+          draft: false
+          prerelease: false
+          files: |
+            release/sabha-arm64-v8a.apk
+            release/sabha-armeabi-v7a.apk
+            release/version.json
+            release/SHA256SUMS

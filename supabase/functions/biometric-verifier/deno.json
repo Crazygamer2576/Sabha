@@ -1,0 +1,9 @@
+{
+  "imports": {
+    "reflect-metadata": "npm:reflect-metadata@0.2.2",
+    "@peculiar/x509": "npm:@peculiar/x509@3.1.0",
+    "@peculiar/asn1-schema": "npm:@peculiar/asn1-schema@3.3.0",
+    "@peculiar/asn1-android": "npm:@peculiar/asn1-android@3.3.0"
+  },
+  "compilerOptions": {"allowJs": true, "checkJs": false}
+}

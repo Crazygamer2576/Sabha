@@ -1,0 +1,22 @@
+{
+  "diary.html": {
+    "original": "आज की कहानी — Aaj Ki Kahaani (25).html",
+    "sha256": "634b3a2e2a0ab34dc682ee69bd344139b27ebf7d6550f95727015609f4e56889",
+    "bytes": 145010
+  },
+  "todo.html": {
+    "original": "dharma-todo-v9.html",
+    "sha256": "53cf584e36fdf6589a8782b67d521474d567f630ab1340dc628ca8b51cdcf0c5",
+    "bytes": 74547
+  },
+  "planner.html": {
+    "original": "Weekly Planner.html",
+    "sha256": "cbd68f695e5e5daa82fc37e81985f68c99e253ff666eba1ee7c89fd4ce95be3a",
+    "bytes": 40959
+  },
+  "kathaa.html": {
+    "original": "Kathaa (2).html",
+    "sha256": "d5991bbbc375c739030567050795b1d70d2a7ccdc333b2b560f5ebdddfe2c363",
+    "bytes": 55173
+  }
+}

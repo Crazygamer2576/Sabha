@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://xbmmzghvsovycsnqfrcg.supabase.co; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Sabha · Reset your account password</title>
+<style>*,*:before,*:after{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 12% 12%,#492229,#201116 50%);color:#f7ecdc;font:16px/1.55 system-ui;padding:22px}.card{width:min(100%,550px);background:#311c24;border:1px solid #af885d;border-radius:18px;box-shadow:0 25px 70px #08040680;padding:clamp(22px,5vw,42px)}.eyebrow{color:#e9ba79;letter-spacing:.19em;text-transform:uppercase;font-size:12px;font-weight:700}h1{font:500 34px/1.15 Georgia,serif;margin:15px 0 8px}p{color:#ddc8bb}label{display:block;margin:18px 0 5px;font-size:14px}input{display:block;width:100%;border:1px solid #926d62;border-radius:7px;padding:13px;background:#160d11;color:#fff;font:inherit;margin-top:6px}input:focus{outline:2px solid #e6ba7b}button{cursor:pointer;background:#d8ad70;color:#28171b;border:0;border-radius:7px;font-weight:750;padding:13px 20px;margin-top:17px;font-size:14px}button:disabled{opacity:.5;cursor:wait}.note{font-size:13px;color:#c9b0a3}.status{border-left:3px solid #d8ad70;padding:10px 12px;background:#442a30;margin-top:16px;min-height:30px;white-space:pre-wrap}.error{border-left-color:#e87c70}hr{border:0;border-top:1px solid #6c4a48;margin:24px 0}.hidden{display:none}a{color:#efbd80}</style>
+</head><body><main class="card"><div class="eyebrow">SABHA · ACCOUNT RECOVERY</div><h1>Choose a new password.</h1>
+<p>This changes your <strong>Sabha account password</strong>, not the private sync passphrase. Your old password cannot be viewed, and your account will not be deleted.</p>
+<form id="request"><label for="email">Email used to create your Sabha account</label><input id="email" type="email" autocomplete="email" required><button type="submit">Send password reset email</button></form><p class="status" id="request-status" role="status">The request goes directly to your Sabha account service.</p>
+<hr><section id="step-two"><strong>After the email arrives</strong><p>Open the reset link in this browser. It should return to this page; enter your new password below. If an older reset email lands on localhost:3000 instead, copy its complete address containing <code>#access_token=</code> into the private link box below. You can also copy the link address directly from that email; never share it with anyone.</p>
+<form id="reset"><label for="link">Recovery link or older localhost address (leave empty if you returned to this page)</label><input id="link" type="password" autocomplete="off">
+<label for="password">New Sabha account password (at least 8 characters)</label><input id="password" type="password" autocomplete="new-password" minlength="8" required>
+<label for="confirm">Repeat new password</label><input id="confirm" type="password" autocomplete="new-password" minlength="8" required><button type="submit">Set new account password</button></form><p class="status" id="reset-status" role="status">Your recovery link and new password are sent directly to your account service. They are not saved in this page.</p></section>
+<p class="note">Use this on a device you trust. Never send your password or reset link to anyone. After success, return to <a href="./">Sabha</a> and sign in with this new <em>account</em> password. Your separate sync passphrase is unchanged.</p></main>
+<script>
+(()=>{'use strict';const BASE="https://xbmmzghvsovycsnqfrcg.supabase.co",KEY="sb_publishable_g-p_Csm5xSB214hXYPWsMA__Jfy6Avf";
+let arrivalToken='';
+function consumeRecoveryFragment(){
+  try { const params=new URLSearchParams(location.hash.replace(/^#/,''));
+    if(params.get('type')==='recovery'&&params.get('access_token')){
+      arrivalToken=params.get('access_token');
+      history.replaceState(null,'',location.pathname+location.search);
+      document.getElementById('link').value='';
+      document.getElementById('link').placeholder='Recovery link received; enter your new password below';
+      document.getElementById('reset-status').textContent='Recovery link received. Choose your new password below.';
+    }
+  } catch { /* The manual link field is still available. */ }
+}
+// A mail client may reuse this already-open tab. Fragment-only navigation does
+// not reload the page, so handle it as well as the initial callback.
+consumeRecoveryFragment();
+addEventListener('hashchange',consumeRecoveryFragment);
+const headers={'Content-Type':'application/json','apikey':KEY};
+const status=(id,text,bad=false)=>{const node=document.getElementById(id);node.textContent=text;node.classList.toggle('error',bad)};
+async function send(path,body,token){const extra=path==='recover'?'?redirect_to='+encodeURIComponent(new URL('./recover.html',location.href).href):'';const r=await fetch(BASE+'/auth/v1/'+path+extra,{method:path==='user'?'PUT':'POST',headers:{...headers,...token?{Authorization:'Bearer '+token}:{}},body:JSON.stringify(body),cache:'no-store'});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof data.msg==='string'?data.msg:typeof data.message==='string'?data.message:'Request failed ('+r.status+').');return data;}
+document.getElementById('request').addEventListener('submit',async ev=>{ev.preventDefault();const form=ev.currentTarget,button=form.querySelector('button');button.disabled=true;status('request-status','Requesting an email…');try{await send('recover',{email:form.email.value.trim()});status('request-status','Request submitted. Check that email inbox and spam folder. For security, a successful request does not prove an account exists. Open the email link; if it does not return to this page, copy its full address into the recovery field below.');}catch(e){status('request-status',/rate limit/i.test(e.message)?'Supabase has temporarily limited reset emails. Use a reset message already in your inbox, or wait and request ONE new email later. Do not keep pressing Send.':e.message,true)}finally{button.disabled=false}});
+document.getElementById('reset').addEventListener('submit',async ev=>{
+  ev.preventDefault();const form=ev.currentTarget,button=form.querySelector('button');
+  if(form.password.value!==form.confirm.value){status('reset-status','New passwords do not match.',true);return;}
+  let link,kind,credential;
+  try{
+    // A freshly pasted link takes priority if the token that first brought
+    // this tab here has expired; otherwise the user would be stuck until reload.
+    if(arrivalToken&&!form.link.value.trim()){kind='session';credential=arrivalToken;}
+    else {link=new URL(form.link.value.trim());
+    if(link.origin===BASE&&link.pathname==='/auth/v1/verify'&&link.searchParams.get('type')==='recovery'){
+      kind='hash';credential=link.searchParams.get('token')||link.searchParams.get('token_hash');
+    }else if(link.protocol==='http:'&&['localhost','127.0.0.1'].includes(link.hostname)&&link.port==='3000'){
+      const params=new URLSearchParams(link.hash.replace(/^#/,''));
+      if(params.get('type')!=='recovery')throw Error('This localhost address is not a password recovery result.');
+      kind='session';credential=params.get('access_token');
+    }else throw Error('Paste the Supabase recovery email link or the complete localhost:3000 address containing a recovery access token.');
+    }
+    if(!credential)throw Error('No recovery token found. Open a valid email reset link or paste its complete address.');
+  }catch(e){status('reset-status',e.message||'Paste a complete recovery address.',true);return;}
+  button.disabled=true;status('reset-status','Checking the recovery session with Supabase…');
+  try{
+    let accessToken;
+    if(kind==='hash'){
+      const session=await send('verify',{token_hash:credential,type:'recovery'});
+      accessToken=session.access_token;
+    }else{
+      accessToken=credential;
+      const r=await fetch(BASE+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+accessToken},cache:'no-store'});
+      if(!r.ok)throw Error('This localhost recovery session has expired. Request a fresh email and copy its link without opening it.');
+    }
+    if(!accessToken)throw Error('No valid recovery session returned. Request a fresh link.');
+    await send('user',{password:form.password.value},accessToken);
+    arrivalToken='';form.link.value='';form.password.value='';form.confirm.value='';
+    status('reset-status','Success! Your Sabha account password was changed. Return to Sabha and sign in with the new password. Your separate sync passphrase is unchanged.');
+  }catch(e){status('reset-status',e.message+' If this recovery session expired, request a fresh email.',true)}
+  finally{button.disabled=false}
+});
+})();
+</script></body></html>

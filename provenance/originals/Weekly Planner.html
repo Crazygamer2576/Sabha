@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>महाभारत साप्ताहिक योजना</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Yatra+One&family=Gotu&display=swap" rel="stylesheet">
+<style>
+:root{--parchment:#f3e9d2;--parchment-dark:#e9dcba;--card:#faf3df;--field:#fffaf0;--ink:#2e2012;--ink-soft:#7a5b2e;--gold:#a97817;--deep:#6e1b12;--saffron:#c75b12;--bg:#1d130a;--title:#6e1b12}
+body.night{--parchment:#2a2114;--parchment-dark:#352a18;--card:#332917;--field:#3d3220;--ink:#e8d9b5;--ink-soft:#c2a870;--gold:#d4a837;--deep:#8c2f1e;--saffron:#e8763a;--bg:#0d0905;--title:#e8763a}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{max-width:100%;overflow-x:hidden}
+body{font-family:'Gotu','Tiro Devanagari Hindi',Georgia,serif;color:var(--ink);padding:18px 10px;background:radial-gradient(ellipse at 20% 10%,rgba(199,91,18,.10),transparent 50%),radial-gradient(ellipse at 80% 90%,rgba(169,120,23,.08),transparent 50%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,rgba(246,223,164,.5) 1px,transparent 1.5px),radial-gradient(circle,rgba(199,91,18,.4) 1px,transparent 1.5px);background-size:190px 230px,270px 310px;animation:embers 60s linear infinite;opacity:.5}
+@keyframes embers{from{background-position:30px 40px,120px 160px}to{background-position:30px -1000px,120px -1400px}}
+.scroll{width:100%;max-width:1400px;margin:0 auto;border:4px double var(--gold);border-radius:4px;padding:22px clamp(10px,2vw,26px);box-shadow:0 0 40px rgba(0,0,0,.6);position:relative;z-index:1;background:radial-gradient(ellipse at 15% 20%,rgba(169,120,23,.07),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(110,27,18,.06),transparent 55%),repeating-linear-gradient(0deg,transparent 0 2px,rgba(120,90,40,.015) 2px 4px),var(--parchment)}
+.watermark{position:absolute;top:50%;left:50%;width:min(560px,80vw);height:min(560px,80vw);transform:translate(-50%,-50%);pointer-events:none;opacity:.05;z-index:0}
+.watermark svg{width:100%;height:100%}
+.scroll>*:not(.watermark){position:relative;z-index:1}
+.frieze{text-align:center;color:var(--gold);font-size:15px;letter-spacing:6px;margin-bottom:10px;opacity:.85}
+header{text-align:center}.om{font-size:28px;color:var(--saffron)}
+h1{font-family:'Yatra One',serif;font-weight:400;color:var(--title);font-size:clamp(24px,3.4vw,38px);line-height:1.2}
+h1 .en{display:block;font-size:clamp(10px,1.2vw,14px);color:var(--gold);letter-spacing:5px;text-transform:uppercase;font-family:'Gotu',serif}
+.shloka{text-align:center;font-family:'Tiro Devanagari Hindi',serif;font-style:italic;color:var(--ink-soft);margin:10px auto 4px;font-size:clamp(14px,1.5vw,17px);max-width:700px}
+.shloka .tr{display:block;font-size:12.5px;font-style:normal;margin-top:2px}
+.divider{text-align:center;color:var(--gold);margin:10px 0 16px;letter-spacing:8px}
+.topbar{display:flex;justify-content:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.topbar button{font-family:'Gotu',serif;font-size:12px;cursor:pointer;padding:5px 12px;background:transparent;color:var(--ink-soft);border:1px solid var(--gold);border-radius:14px}
+.modes{display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.modes button{font-family:'Yatra One',serif;font-size:15px;cursor:pointer;padding:9px 22px;background:var(--card);color:var(--title);border:1px solid var(--gold);border-radius:3px}
+.modes button.active{background:var(--deep);color:#f6dfa4}
+.view{display:none}.view.active{display:block}
+.Y{font-family:'Yatra One',serif;font-weight:400}
+.plan-wrap{max-width:620px;margin:0 auto}
+.plan-week{background:var(--card);border:2px solid var(--gold);border-radius:3px;padding:16px 18px;margin-bottom:16px}
+.plan-week label{font-family:'Yatra One',serif;color:var(--title);font-size:16px}
+.plan-week small{color:var(--gold)}
+.plan-week input{width:100%;font-family:inherit;font-size:15px;background:var(--field);border:1px dotted #b99b5e;border-radius:2px;padding:8px;margin-top:6px;color:var(--ink)}
+#week-range{font-size:16px;padding:8px 2px 0;color:var(--saffron);font-family:'Yatra One',serif}
+.station,.day{background:var(--card);border:1px solid var(--gold);border-radius:3px;overflow:hidden;box-shadow:inset 0 0 18px rgba(169,120,23,.08)}
+.station-head,.day-head{color:#f6dfa4;text-align:center;padding:12px 10px;background:radial-gradient(ellipse at 50% -40%,rgba(246,223,164,.25),transparent 60%),linear-gradient(180deg,var(--deep),#471008)}
+.station-head .dev{font-family:'Yatra One',serif;font-size:22px}
+.station-head .en{font-size:12px;letter-spacing:3px;text-transform:uppercase;opacity:.85}
+.station-hero{text-align:center;padding:10px;background:var(--parchment-dark);border-bottom:1px solid var(--gold)}
+.station-hero .name{font-family:'Yatra One',serif;color:var(--title);font-size:17px}
+.station-hero .virtue{font-size:13px;color:var(--saffron)}
+.station-hero .motto{font-size:13px;font-style:italic;color:var(--ink-soft);margin-top:3px}
+.station-body{padding:12px 16px 16px}
+.station-body .lbl{font-family:'Yatra One',serif;color:var(--title);font-size:14px;margin:8px 0 4px}
+.station-body input{width:100%;font-family:inherit;font-size:14px;background:transparent;border:none;border-bottom:1px dotted #b99b5e;padding:6px 2px;margin-bottom:4px;color:var(--ink)}
+.station-nav{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
+.station-nav button{font-family:'Yatra One',serif;font-size:14px;cursor:pointer;padding:8px 16px;background:var(--deep);color:#f6dfa4;border:1px solid var(--gold);border-radius:3px}
+.station-nav button:disabled{opacity:.35;cursor:default}
+.trail{text-align:center;margin:12px 0;color:var(--gold);font-size:18px;letter-spacing:4px}
+.trail .here{color:var(--title);font-size:24px}
+.plan-done{text-align:center;font-family:'Yatra One',serif;color:var(--saffron);margin-top:12px;font-size:16px}
+.prev-resolve{background:var(--card);border:2px solid var(--saffron);border-radius:3px;padding:14px 18px;margin-bottom:16px;text-align:center;box-shadow:0 0 12px rgba(199,91,18,.18)}
+.prev-resolve:empty{display:none}
+.prev-resolve .k{font-family:'Yatra One',serif;color:var(--title);font-size:15px}
+.prev-resolve .k small{color:var(--gold);font-family:'Gotu',serif}
+.prev-resolve .v{font-family:'Tiro Devanagari Hindi',serif;font-style:italic;font-size:17px;color:var(--saffron);margin:6px 0 10px}
+.prev-resolve button{font-family:'Yatra One',serif;font-size:13px;cursor:pointer;padding:6px 14px;background:var(--deep);color:#f6dfa4;border:1px solid var(--gold);border-radius:3px}
+.prev-resolve details{margin-top:10px;font-size:13px;text-align:left}
+.prev-resolve summary{cursor:pointer;font-family:'Yatra One',serif;color:var(--title);text-align:center}
+.prev-resolve li{margin:4px 0 0 18px;color:var(--ink-soft);font-style:italic}
+.streak-track{display:flex;align-items:center;justify-content:center;margin:0 auto 10px;max-width:520px;user-select:none}
+.streak-stop{font-size:18px}.streak-stop.pending{opacity:.35}.streak-chariot{font-size:24px;margin:0 2px}
+.streak-road{flex:1;max-width:46px;border-bottom:2px dashed var(--gold);opacity:.6;margin:0 3px 4px}
+.streak-caption{text-align:center;font-size:12px;color:var(--ink-soft);font-style:italic;margin-bottom:12px}
+.progress-wrap{max-width:460px;margin:0 auto 14px;text-align:center}
+.progress-label{font-family:'Yatra One',serif;color:var(--title);font-size:14px;margin-bottom:4px}
+.progress-bar{height:12px;border:1px solid var(--gold);border-radius:8px;background:var(--field);overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--saffron),var(--gold));transition:width .5s}
+.yatra{display:grid;gap:8px;grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:1250px){.yatra{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:860px){.yatra{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.yatra{grid-template-columns:1fr}}
+.day{display:flex;flex-direction:column;position:relative}
+.day.today{border:2px solid var(--saffron);box-shadow:0 0 12px rgba(199,91,18,.35)}
+.day.victory{box-shadow:0 0 16px rgba(212,168,55,.55),inset 0 0 24px rgba(212,168,55,.12)}
+.day-head{padding:7px 4px}
+.day.victory .day-head{background:linear-gradient(180deg,#8a6d1d,#5c470f)}
+.day-head .dev{font-family:'Yatra One',serif;font-size:clamp(13px,1.2vw,17px)}
+.day-head .en{font-size:clamp(9px,.8vw,10.5px);letter-spacing:1px;text-transform:uppercase;opacity:.85;white-space:nowrap}
+.vijay-stamp{position:absolute;top:4px;right:5px;font-family:'Yatra One',serif;color:#ffe9a8;font-size:11px;transform:rotate(8deg);border:1px solid #ffe9a8;border-radius:3px;padding:1px 4px}
+.day .hero{text-align:center;padding:6px 4px;background:var(--parchment-dark);border-bottom:1px solid var(--gold);font-size:11px}
+.day .hero .name{font-family:'Yatra One',serif;color:var(--title);font-size:clamp(11px,1vw,14px)}
+.hero-quote{font-size:10.5px;font-style:italic;color:var(--ink-soft);padding:5px 8px 0;text-align:center}
+.task{display:flex;align-items:flex-start;gap:6px;padding:6px 7px 0;font-size:12.5px;word-break:break-word;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.task input[type=checkbox]{margin-top:3px;accent-color:var(--deep);flex-shrink:0}
+.task.done span{text-decoration:line-through;opacity:.55}
+.task .empty{color:#b99b5e;font-style:italic}
+.task[draggable=true]{cursor:grab}.task.dragging{opacity:.4}
+.task-edit{width:100%;font:inherit;font-size:12.5px;background:var(--field);border:1px solid var(--gold);border-radius:2px;color:var(--ink);padding:2px 4px;user-select:text;-webkit-user-select:text}
+.task.moving{outline:2px solid var(--saffron);background:rgba(199,91,18,.14);border-radius:2px}
+.day.move-ready{outline:2px dashed var(--saffron);outline-offset:-2px;cursor:pointer}
+.move-hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;background:var(--deep);color:#f6dfa4;font-family:'Yatra One',serif;font-size:14px;padding:8px 16px;border:1px solid var(--gold);border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.day.drop-target{outline:2px dashed var(--saffron);outline-offset:-2px}
+.day.drop-full{outline:2px dashed #a04030;outline-offset:-2px}
+.lbl-sm{font-family:'Yatra One',serif;font-size:12px;color:var(--title);padding:8px 7px 2px}
+.lbl-sm small{color:var(--gold);font-family:'Gotu',serif}
+.edit-tip{font-size:10px;color:var(--ink-soft);text-align:center;font-style:italic;margin-bottom:8px}
+textarea{font-family:inherit;background:var(--field);border:1px dotted #b99b5e;border-radius:2px;color:var(--ink);resize:vertical}
+.day textarea{font-size:12px;margin:2px 6px 7px;padding:5px;min-height:44px}
+.week-banner{text-align:center;font-family:'Yatra One',serif;color:var(--title);font-size:clamp(14px,1.6vw,18px);margin-bottom:10px}
+.week-banner .res{color:var(--saffron)}
+.council{margin-top:24px;border:2px solid var(--gold);border-radius:3px;padding:18px 20px;background:radial-gradient(ellipse at 50% 0%,rgba(199,91,18,.07),transparent 60%),var(--card)}
+.council h2{font-family:'Yatra One',serif;color:var(--title);text-align:center;font-weight:400;font-size:22px}
+.council .sub{text-align:center;font-size:13px;color:var(--ink-soft);font-style:italic;margin-bottom:12px}
+.council .q{font-family:'Yatra One',serif;color:var(--saffron);font-size:15px;margin:12px 0 4px}
+.council .q small{color:var(--ink-soft);font-family:'Gotu',serif}
+.council textarea{width:100%;font-size:14px;padding:8px;min-height:56px}
+.actions{text-align:center;margin-top:18px}
+.actions button{font-family:'Yatra One',serif;font-size:14px;cursor:pointer;padding:9px 20px;background:transparent;color:var(--title);border:1px solid var(--gold);border-radius:3px}
+footer{text-align:center;margin-top:12px;font-size:12px;color:var(--ink-soft);font-style:italic}
+.chron-summary,.chronicle{background:var(--card);border:1px solid var(--gold);border-radius:3px;margin-bottom:14px;padding:14px 18px;position:relative}
+.chron-summary{border-width:2px;text-align:center}
+.chron-summary .big,.chronicle h3{font-family:'Yatra One',serif;font-weight:400;color:var(--title);font-size:19px}
+.stats{display:flex;justify-content:center;gap:26px;margin-top:8px;flex-wrap:wrap}
+.stat .num{font-family:'Yatra One',serif;font-size:24px;color:var(--saffron)}
+.stat .lab{font-size:11.5px;color:var(--ink-soft);letter-spacing:1px;text-transform:uppercase}
+.chronicle .meta{font-size:13px;color:var(--saffron);margin-bottom:6px}
+.ctask{font-size:13px;padding:1px 0}
+.ctask.won::before{content:"✔ ";color:var(--gold)}.ctask.lost::before{content:"✘ ";color:#a04030}
+.chronicle details{margin-top:6px;font-size:13px}
+.chronicle summary{cursor:pointer;font-family:'Yatra One',serif;color:var(--title)}
+.ans{margin:4px 0 8px;color:var(--ink-soft);font-style:italic}
+.chron-del{position:absolute;top:10px;right:12px;cursor:pointer;background:none;border:none;font-size:14px;opacity:.45}
+.chron-del:hover{opacity:1}
+.no-chron{text-align:center;font-style:italic;color:var(--ink-soft);padding:20px}
+</style>
+</head>
+<body>
+<div class="scroll">
+  <div class="watermark">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#6e1b12" stroke-width="2">
+      <circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="14"/>
+      <g id="spokes">
+        <line x1="100" y1="14" x2="100" y2="86"/><line x1="100" y1="114" x2="100" y2="186"/>
+        <line x1="14" y1="100" x2="86" y2="100"/><line x1="114" y1="100" x2="186" y2="100"/>
+        <line x1="39" y1="39" x2="90" y2="90"/><line x1="110" y1="110" x2="161" y2="161"/>
+        <line x1="161" y1="39" x2="110" y2="90"/><line x1="90" y1="110" x2="39" y2="161"/>
+      </g>
+      <use href="#spokes" transform="rotate(22.5 100 100)"/>
+    </svg>
+  </div>
+
+  <div class="frieze">꧁ ❖ ✦ ॐ ✦ ❖ ꧂</div>
+  <header>
+    <div class="om">ॐ</div>
+    <h1>महाभारत साप्ताहिक योजना<span class="en">Plan on Sunday · March through the Week</span></h1>
+  </header>
+  <p class="shloka" id="shloka"></p>
+  <div class="divider">✦ ❖ ✦</div>
+
+  <div class="topbar">
+    <button onclick="toggleNight()" id="btn-night">🌙 Night Camp</button>
+    <button onclick="toggleSound()" id="btn-sound">🔇 Conch: off</button>
+    <button onclick="exportData()">📜 Backup</button>
+    <button onclick="document.getElementById('importfile').click()">📥 Restore</button>
+    <input type="file" id="importfile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+
+  <div class="modes">
+    <button id="btn-plan" onclick="setMode('plan')">🪔 योजना · Plan</button>
+    <button id="btn-week" onclick="setMode('week')">⚔ यात्रा · The Week</button>
+    <button id="btn-chron" onclick="setMode('chron')">📖 इतिहास · Chronicles</button>
+  </div>
+
+  <div class="view" id="view-plan">
+    <div class="plan-wrap">
+      <div class="prev-resolve" id="prev-resolve"></div>
+      <div class="plan-week">
+        <label>सप्ताह का संकल्प <small>· Resolve of the Week</small></label>
+        <input type="text" data-id="week-sankalpa" placeholder="इस सप्ताह का एक महान लक्ष्य…">
+        <label style="display:block;margin-top:12px">सप्ताह <small>· Week of</small></label>
+        <div id="week-range"></div>
+      </div>
+      <div class="trail" id="trail"></div>
+      <div id="station"></div>
+      <p class="plan-done" id="plan-done" style="display:none">योजना पूर्ण ॥ The plan is set — switch to यात्रा and march.</p>
+    </div>
+  </div>
+
+  <div class="view" id="view-week">
+    <div class="week-banner" id="week-banner"></div>
+    <div class="streak-track" id="streak"></div>
+    <div class="streak-caption" id="streak-caption"></div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progress-label"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="edit-tip">Double-click a battle to edit · drag (or long-press on phone) to move it to another day</div>
+    <div class="yatra" id="yatra"></div>
+    <div class="council">
+      <h2>⚔ युद्ध परिषद् · War Council</h2>
+      <p class="sub">सप्ताह के अंत में — take stock before next Sunday's planning</p>
+      <div id="council"></div>
+    </div>
+    <div class="actions"><button onclick="newWeek()">नई यात्रा ⚔ Begin a New Week</button></div>
+  </div>
+
+  <div class="view" id="view-chron">
+    <div id="chronicles" style="max-width:720px;margin:0 auto"></div>
+  </div>
+
+  <div class="frieze" style="margin-top:16px">꧁ ❖ ✦ ॐ ✦ ❖ ꧂</div>
+  <footer>यह यात्रा आपके ब्राउज़र में स्वतः सहेजी जाती है · autosaves in this browser</footer>
+</div>
+
+<script>
+const DAYS = [
+  { id:"mon", dev:"सोमवार",  en:"Mon", full:"Monday",    hero:"युधिष्ठिर · Yudhishthira", virtue:"धर्म · Integrity",    motto:"Face your foremost duty first.",
+    quotes:["Truth is my mother, dharma my father.","A kingdom won by adharma is already lost.","Patience is the sharpest of all weapons."] },
+  { id:"tue", dev:"मंगलवार", en:"Tue", full:"Tuesday",   hero:"भीम · Bhima",             virtue:"बल · Strength",       motto:"Lift the heaviest mace today.",
+    quotes:["No task is heavy to willing shoulders.","Strength kept idle turns to rust.","I do not count my enemies — I finish them."] },
+  { id:"wed", dev:"बुधवार",  en:"Wed", full:"Wednesday", hero:"अर्जुन · Arjuna",         virtue:"एकाग्रता · Focus",    motto:"See only the eye of the bird.",
+    quotes:["I see only the eye of the bird.","A wavering aim never strikes.","The bow is steady when the mind is."] },
+  { id:"thu", dev:"गुरुवार",  en:"Thu", full:"Thursday",  hero:"कृष्ण · Krishna",         virtue:"नीति · Strategy",     motto:"Step back from the chariot and steer.",
+    quotes:["Act — but let go of the fruits.","The wise see action in inaction.","Where there is dharma, there is victory."] },
+  { id:"fri", dev:"शुक्रवार", en:"Fri", full:"Friday",    hero:"द्रौपदी · Draupadi",      virtue:"तेज · Courage",       motto:"Ask the question no one dares to.",
+    quotes:["A question asked is half a battle won.","Silence in injustice is consent.","Fire does not apologise for burning."] },
+  { id:"sat", dev:"शनिवार",  en:"Sat", full:"Saturday",  hero:"नकुल-सहदेव · The Twins",  virtue:"सेवा · Care",         motto:"Tend the horses; mend what sustains you.",
+    quotes:["The army marches on tended horses.","Small care today, great strength tomorrow.","What you maintain, maintains you."] },
+  { id:"sun", dev:"रविवार",  en:"Sun", full:"Sunday",    hero:"व्यास · Vyasa",           virtue:"स्मृति · Reflection", motto:"Review the week — then plan the next yātrā.",
+    quotes:["What is not written is forgotten.","Every week is an epic, if examined.","The ink of reflection outlasts the sword."] }
+];
+const SHLOKAS = [
+  ["योगस्थः कुरु कर्माणि", "Established in yoga, perform your actions. — गीता २.४८"],
+  ["कर्मण्येवाधिकारस्ते मा फलेषु कदाचन", "You have a right to your actions alone, never to their fruits. — गीता २.४७"],
+  ["उद्धरेदात्मनात्मानम्", "Lift yourself by your own self. — गीता ६.५"],
+  ["श्रेयान्स्वधर्मो विगुणः", "Better one's own duty, though imperfect. — गीता ३.३५"],
+  ["यो न हृष्यति न द्वेष्टि", "Who neither rejoices nor hates, steady in both. — गीता १२.१७"],
+  ["नास्ति बुद्धिरयुक्तस्य", "There is no wisdom for the unsteady. — गीता २.६६"],
+  ["समत्वं योग उच्यते", "Evenness of mind is called yoga. — गीता २.४८"]
+];
+const COUNCIL = [
+  ["कौन-से युद्ध जीते?", "Which battles did I win, and why?"],
+  ["कहाँ धर्म से भटका?", "Where did I stray from my dharma?"],
+  ["कृष्ण क्या कहते?", "What counsel would Krishna give me now?"],
+  ["क्या त्यागना है?", "What must I let go of before the next campaign?"],
+  ["अगला संकल्प?", "My single resolve for the coming week?"]
+];
+const KEY = "mahabharata-yatra", CHRONKEY = "mahabharata-chronicles";
+let store = JSON.parse(localStorage.getItem(KEY) || "{}");
+let chronicles = JSON.parse(localStorage.getItem(CHRONKEY) || "[]");
+const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+const saveChron = () => localStorage.setItem(CHRONKEY, JSON.stringify(chronicles));
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const $ = id => document.getElementById(id);
+
+/* daily shloka */
+const sh = SHLOKAS[new Date().getDay()];
+$("shloka").innerHTML = sh[0] + " ।<span class='tr'>" + sh[1] + "</span>";
+
+/* week dates — on Sunday, plan the coming week */
+const now = new Date();
+const monday = new Date(now);
+monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+if (now.getDay() === 0) monday.setDate(monday.getDate() + 7);
+const fmt = d => d.toLocaleDateString("en-IN", { day:"numeric", month:"short" });
+const weekDates = DAYS.map((d,i) => { const dt = new Date(monday); dt.setDate(monday.getDate() + i); return dt; });
+const weekRange = `${fmt(weekDates[0])} – ${fmt(weekDates[6])} ${weekDates[6].getFullYear()}`;
+
+const storedRange = store["week-date"];
+const weekChanged = storedRange && storedRange !== weekRange;
+if (!weekChanged) { store["week-date"] = weekRange; save(); }
+
+let cur = 0;
+
+/* conch sound */
+function playConch() {
+  if (!store["sound-on"]) return;
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 2.2);
+    g.connect(ac.destination);
+    [196, 294, 392].forEach((f, i) => {
+      const o = ac.createOscillator();
+      o.type = i === 0 ? "sine" : "triangle";
+      o.frequency.setValueAtTime(f * 0.97, ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(f, ac.currentTime + 0.5);
+      const og = ac.createGain(); og.gain.value = i === 0 ? 1 : 0.25;
+      o.connect(og); og.connect(g);
+      o.start(); o.stop(ac.currentTime + 2.3);
+    });
+  } catch(e) {}
+}
+function toggleSound() {
+  store["sound-on"] = !store["sound-on"]; save();
+  $("btn-sound").textContent = store["sound-on"] ? "🔊 Conch: on" : "🔇 Conch: off";
+  if (store["sound-on"]) playConch();
+}
+
+/* night mode */
+function applyNight() {
+  document.body.classList.toggle("night", !!store["night"]);
+  $("btn-night").textContent = store["night"] ? "☀️ Day Camp" : "🌙 Night Camp";
+}
+function toggleNight() { store["night"] = !store["night"]; save(); applyNight(); }
+
+/* backup / restore */
+function exportData() {
+  const blob = new Blob([JSON.stringify({ week: store, chronicles }, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mahabharata-planner-backup.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (data.week) { store = data.week; save(); }
+      if (data.chronicles) { chronicles = data.chronicles; saveChron(); }
+      location.reload();
+    } catch(e) { alert("That file could not be read — is it a planner backup?"); }
+  };
+  r.readAsText(file);
+}
+
+/* helpers */
+const dayComplete = d => !!store[d.id+"-t1"] && [1,2,3].every(n => !store[d.id+"-t"+n] || store[d.id+"-d"+n]);
+function tallies() {
+  let planned = 0, won = 0;
+  DAYS.forEach(d => [1,2,3].forEach(n => {
+    if (store[d.id+"-t"+n]) { planned++; if (store[d.id+"-d"+n]) won++; }
+  }));
+  return { planned, won };
+}
+
+/* ---------- last week's War Council feeds this week's plan ---------- */
+const lastChronicle = () => chronicles[chronicles.length - 1];
+function useResolve() {
+  const prev = (lastChronicle()?.council[4] || "").trim();
+  if (!prev) return;
+  store["week-sankalpa"] = prev; save();
+  renderStation();
+}
+function renderPrevResolve() {
+  const box = $("prev-resolve");
+  const last = lastChronicle();
+  const prev = (last?.council[4] || "").trim();
+  const lessons = last ? last.days.filter(d => d.lesson).map(d => `${d.dev} — ${d.lesson}`) : [];
+  if (!prev && !lessons.length) { box.innerHTML = ""; return; }
+  const used = prev && store["week-sankalpa"] === prev;
+  box.innerHTML = `
+    <div class="k">पिछली परिषद् का संकल्प <small>· Last War Council's resolve (${esc(last.range)})</small></div>
+    ${prev ? `<div class="v">“${esc(prev)}”</div>
+      ${used ? `<div style="font-size:12px;color:var(--ink-soft)">✔ Carried into this week's संकल्प</div>`
+             : `<button onclick="useResolve()">🪔 Make it this week's संकल्प</button>`}`
+           : `<div class="v" style="font-size:14px">No resolve was written — the lessons below may guide you.</div>`}
+    ${lessons.length ? `<details><summary>📜 Last week's lessons (${lessons.length})</summary><ul>${lessons.map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}`;
+}
+
+/* plan mode */
+function renderStation() {
+  const d = DAYS[cur];
+  document.querySelector('[data-id="week-sankalpa"]').value = store["week-sankalpa"] || "";
+  $("station").innerHTML = `
+    <div class="station">
+      <div class="station-head"><div class="dev">${d.dev}</div><div class="en">${d.full} · ${fmt(weekDates[cur])}</div></div>
+      <div class="station-hero">
+        <div class="name">${d.hero}</div><div class="virtue">${d.virtue}</div><div class="motto">${d.motto}</div>
+      </div>
+      <div class="station-body">
+        <div class="lbl">संकल्प · Top Three for ${d.full}</div>
+        ${[1,2,3].map(n => `<input type="text" data-id="${d.id}-t${n}" placeholder="${["१","२","३"][n-1]}." value="${esc(store[d.id+"-t"+n])}">`).join("")}
+        <div class="station-nav">
+          <button onclick="go(-1)" ${cur===0?"disabled":""}>← ${cur>0?DAYS[cur-1].dev:""}</button>
+          <button onclick="go(1)">${cur<6 ? DAYS[cur+1].dev+" →" : "योजना पूर्ण ✔"}</button>
+        </div>
+      </div>
+    </div>`;
+  $("trail").innerHTML = DAYS.map((x,i) => i === cur ? `<span class="here">◆</span>` : (i < cur ? "●" : "○")).join(" ");
+  $("plan-done").style.display = "none";
+  renderPrevResolve();
+}
+function go(dir) {
+  if (cur === 6 && dir === 1) {
+    $("plan-done").style.display = "block";
+    setTimeout(() => setMode("week"), 900);
+    return;
+  }
+  cur = Math.min(6, Math.max(0, cur + dir));
+  renderStation();
+}
+
+/* journey mode */
+function renderWeek() {
+  const todayId = ["sun","mon","tue","wed","thu","fri","sat"][new Date().getDay()];
+  const res = store["week-sankalpa"];
+  $("week-banner").innerHTML = `सप्ताह ${weekRange} — ` +
+    (res ? `संकल्प: <span class="res">${esc(res)}</span>` : "संकल्प अभी तय नहीं — plan it in योजना mode");
+
+  let streak = 0;
+  for (const d of DAYS) { if (dayComplete(d)) streak++; else break; }
+  $("streak").innerHTML = DAYS.map((d,i) =>
+    (i < streak ? `<span class="streak-stop">🚩</span>` :
+     i === streak ? `<span class="streak-chariot">🛞</span>` : `<span class="streak-stop pending">⛺</span>`) +
+    (i < 6 ? `<span class="streak-road"></span>` : "")).join("");
+  $("streak-caption").textContent =
+    streak === 7 ? "The chariot has reached Kurukshetra — a perfect week! विजयी भव ॥"
+    : streak > 0 ? `The chariot has advanced ${streak} day${streak>1?"s":""} without falling back.`
+    : "The chariot waits at the first camp — complete Monday's battles to advance.";
+
+  const t = tallies();
+  $("progress-label").textContent = t.planned ? `युद्ध जीते · Battles won: ${t.won} / ${t.planned}` : "No battles planned yet";
+  $("progress-fill").style.width = t.planned ? (100*t.won/t.planned)+"%" : "0";
+
+  $("yatra").innerHTML = DAYS.map((d,i) => {
+    const vic = dayComplete(d);
+    const quote = d.quotes[Math.floor(Math.random()*d.quotes.length)];
+    return `
+    <div class="day ${d.id===todayId?"today":""} ${vic?"victory":""}" data-day="${d.id}">
+      ${vic ? `<div class="vijay-stamp">विजय ॥</div>` : ""}
+      <div class="day-head"><div class="dev">${d.dev}</div><div class="en">${d.en} · ${fmt(weekDates[i])}</div></div>
+      <div class="hero"><div class="name">${d.hero}</div><div style="color:var(--saffron)">${d.virtue}</div></div>
+      <div class="hero-quote">“${quote}”</div>
+      ${[1,2,3].map(n => {
+        const task = store[d.id+"-t"+n], done = store[d.id+"-d"+n];
+        return task
+          ? `<label class="task ${done?"done":""}" draggable="true" data-task="${d.id}-${n}"><input type="checkbox" data-check="${d.id}-d${n}" ${done?"checked":""}><span>${esc(task)}</span></label>`
+          : `<div class="task"><span class="empty">— not planned —</span></div>`;
+      }).join("")}
+      <div class="lbl-sm">कृतज्ञता <small>· Gratitude</small></div>
+      <textarea data-id="${d.id}-grat">${esc(store[d.id+"-grat"])}</textarea>
+      <div class="lbl-sm">एक शिक्षा <small>· One Lesson</small></div>
+      <textarea data-id="${d.id}-lesson">${esc(store[d.id+"-lesson"])}</textarea>
+    </div>`;
+  }).join("");
+  $("council").innerHTML = COUNCIL.map((q,i) =>
+    `<div class="q">${q[0]} <small>· ${q[1]}</small></div><textarea data-id="council-${i}">${esc(store["council-"+i])}</textarea>`).join("");
+}
+
+/* ---------- move a task to another day (shared by drag and tap) ---------- */
+function moveTask(from, toId) {
+  const [fromId, fromN] = from.split("-");
+  if (toId === fromId) return;
+  const slot = [1,2,3].find(n => !store[toId+"-t"+n]);
+  if (!slot) { alert("That day already has three battles — complete or move one first."); return; }
+  store[toId+"-t"+slot] = store[fromId+"-t"+fromN];
+  if (store[fromId+"-d"+fromN]) store[toId+"-d"+slot] = true; else delete store[toId+"-d"+slot];
+  delete store[fromId+"-t"+fromN];
+  delete store[fromId+"-d"+fromN];
+  save(); renderWeek();
+}
+
+/* drag (desktop) */
+let dragFrom = null;
+document.addEventListener("dragstart", e => {
+  const t = e.target.closest?.(".task[data-task]");
+  if (!t) return;
+  dragFrom = t.dataset.task;
+  t.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", dragFrom);
+});
+document.addEventListener("dragend", () => {
+  document.querySelectorAll(".dragging,.drop-target,.drop-full")
+    .forEach(x => x.classList.remove("dragging","drop-target","drop-full"));
+  dragFrom = null;
+});
+document.addEventListener("dragover", e => {
+  const day = e.target.closest?.(".day[data-day]");
+  if (!day || !dragFrom) return;
+  e.preventDefault();
+  const same = day.dataset.day === dragFrom.split("-")[0];
+  const full = ![1,2,3].some(n => !store[day.dataset.day+"-t"+n]);
+  day.classList.toggle("drop-target", !full && !same);
+  day.classList.toggle("drop-full", full && !same);
+});
+document.addEventListener("dragleave", e => {
+  const day = e.target.closest?.(".day");
+  if (day && !day.contains(e.relatedTarget)) day.classList.remove("drop-target","drop-full");
+});
+document.addEventListener("drop", e => {
+  const day = e.target.closest?.(".day[data-day]");
+  if (!day || !dragFrom) return;
+  e.preventDefault();
+  const from = dragFrom; dragFrom = null;
+  moveTask(from, day.dataset.day);
+});
+
+/* tap-to-move (phones): long-press a task, then tap a day */
+let moveFrom = null, pressTimer = null, suppressClick = false;
+function startMove(tk) {
+  moveFrom = tk;
+  document.querySelector(`.task[data-task="${tk}"]`)?.classList.add("moving");
+  document.querySelectorAll(".day[data-day]").forEach(d => {
+    if (d.dataset.day !== tk.split("-")[0]) d.classList.add("move-ready");
+  });
+  const hint = document.createElement("div");
+  hint.className = "move-hint"; hint.id = "move-hint";
+  hint.textContent = "⚔ Tap a day to move this battle · tap elsewhere to cancel";
+  document.body.appendChild(hint);
+}
+function cancelMove() {
+  moveFrom = null;
+  document.querySelectorAll(".moving,.move-ready").forEach(x => x.classList.remove("moving","move-ready"));
+  $("move-hint")?.remove();
+}
+document.addEventListener("touchstart", e => {
+  const t = e.target.closest?.(".task[data-task]");
+  if (!t || moveFrom || e.target.classList.contains("task-edit")) return;
+  pressTimer = setTimeout(() => {
+    pressTimer = null; suppressClick = true;
+    startMove(t.dataset.task);
+    if (navigator.vibrate) navigator.vibrate(30);
+  }, 500);
+}, { passive:true });
+["touchend","touchmove","touchcancel"].forEach(ev =>
+  document.addEventListener(ev, () => { clearTimeout(pressTimer); pressTimer = null; }, { passive:true }));
+document.addEventListener("contextmenu", e => { if (e.target.closest?.(".task[data-task]")) e.preventDefault(); });
+document.addEventListener("click", e => {
+  if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
+  if (!moveFrom) return;
+  e.preventDefault(); e.stopPropagation();
+  const day = e.target.closest?.(".day[data-day]");
+  const from = moveFrom;
+  cancelMove();
+  if (day) moveTask(from, day.dataset.day);
+}, true);
+
+/* ---------- edit in place (double-click / double-tap) ---------- */
+document.addEventListener("dblclick", e => {
+  const hit = e.target.closest?.(".task[data-task]");
+  if (!hit) return;
+  e.preventDefault();
+  const tk = hit.dataset.task;
+  const t = document.querySelector(`.task[data-task="${tk}"]`) || hit;
+  const [id, n] = tk.split("-");
+  const key = id + "-t" + n;
+  const span = t.querySelector("span");
+  if (!span) return;
+  const inp = document.createElement("input");
+  inp.className = "task-edit";
+  inp.value = store[key] || "";
+  t.draggable = false;
+  span.replaceWith(inp);
+  inp.focus(); inp.select();
+  let finished = false;
+  const finish = keep => {
+    if (finished) return; finished = true;
+    if (keep) {
+      const v = inp.value.trim();
+      if (v) store[key] = v;
+      else { delete store[key]; delete store[id+"-d"+n]; }
+      save();
+    }
+    renderWeek();
+  };
+  inp.addEventListener("click", ev => ev.preventDefault());
+  inp.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") finish(true);
+    if (ev.key === "Escape") finish(false);
+  });
+  inp.addEventListener("blur", () => finish(true));
+});
+
+/* chronicles */
+function renderChronicles() {
+  const el = $("chronicles");
+  if (!chronicles.length) {
+    el.innerHTML = `<p class="no-chron">इतिहास अभी रिक्त है — finish a week and begin a new yātrā; it will be recorded here like a parva of your own epic.</p>`;
+    return;
+  }
+  const totalWon = chronicles.reduce((s,c) => s + c.won, 0);
+  const totalPlanned = chronicles.reduce((s,c) => s + c.planned, 0);
+  const rate = c => c.planned ? c.won/c.planned : -1;
+  const best = chronicles.reduce((b,c) => rate(c) > rate(b) ? c : b, chronicles[0]);
+  el.innerHTML = `
+    <div class="chron-summary">
+      <div class="big">महायुद्ध का लेखा · The Campaign So Far</div>
+      <div class="stats">
+        <div class="stat"><div class="num">${chronicles.length}</div><div class="lab">पर्व · Weeks</div></div>
+        <div class="stat"><div class="num">${totalWon}/${totalPlanned}</div><div class="lab">युद्ध जीते · Battles</div></div>
+        <div class="stat"><div class="num">${totalPlanned ? Math.round(100*totalWon/totalPlanned) : 0}%</div><div class="lab">विजय दर · Win Rate</div></div>
+        ${best.planned ? `<div class="stat"><div class="num">${Math.round(100*best.won/best.planned)}%</div><div class="lab">श्रेष्ठ सप्ताह · Best Week</div></div>` : ""}
+      </div>
+    </div>` +
+    chronicles.map((c, idx) => `
+    <div class="chronicle">
+      <button class="chron-del" onclick="deleteChronicle(${idx})" title="Remove this week from history">🗑</button>
+      <h3>पर्व · ${esc(c.range)}</h3>
+      <div class="meta">${c.sankalpa ? "संकल्प: " + esc(c.sankalpa) + " · " : ""}Battles won: ${c.won}/${c.planned}</div>
+      ${c.days.map(d => d.tasks.length ? `<div><strong class="Y">${d.dev}</strong>${d.tasks.map(t =>
+        `<div class="ctask ${t.done?"won":"lost"}">${esc(t.text)}</div>`).join("")}</div>` : "").join("")}
+      ${c.council.some(a => a) ? `<details><summary>⚔ War Council record</summary>${c.council.map((a,i) =>
+        a ? `<div class="ans"><strong>${COUNCIL[i][0]}</strong> — ${esc(a)}</div>` : "").join("")}</details>` : ""}
+    </div>`).reverse().join("");
+}
+function deleteChronicle(idx) {
+  if (confirm("Remove this week from the Chronicles? This cannot be undone.")) {
+    chronicles.splice(idx, 1); saveChron(); renderChronicles();
+  }
+}
+
+/* modes */
+function setMode(m) {
+  cancelMove();
+  ["plan","week","chron"].forEach(x => {
+    $("btn-"+x).classList.toggle("active", m===x);
+    $("view-"+x).classList.toggle("active", m===x);
+  });
+  if (m==="plan") renderStation(); else if (m==="week") renderWeek(); else renderChronicles();
+}
+
+document.addEventListener("input", e => {
+  if (e.target.dataset.id) {
+    store[e.target.dataset.id] = e.target.value; save();
+    if (e.target.dataset.id === "week-sankalpa") renderPrevResolve();
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.dataset.check) {
+    store[e.target.dataset.check] = e.target.checked;
+    save();
+    const d = DAYS.find(x => x.id === e.target.dataset.check.split("-")[0]);
+    const wasVictory = e.target.checked && dayComplete(d);
+    renderWeek();
+    if (wasVictory) playConch();
+  }
+});
+
+/* archive + carry over */
+function archiveWeek() {
+  const t = tallies();
+  chronicles.push({
+    range: store["week-date"] || weekRange,
+    sankalpa: store["week-sankalpa"] || "",
+    planned: t.planned, won: t.won,
+    days: DAYS.map(d => ({
+      dev: d.dev,
+      tasks: [1,2,3].filter(n => store[d.id+"-t"+n]).map(n => ({ text: store[d.id+"-t"+n], done: !!store[d.id+"-d"+n] })),
+      grat: store[d.id+"-grat"] || "", lesson: store[d.id+"-lesson"] || ""
+    })),
+    council: COUNCIL.map((q,i) => store["council-"+i] || "")
+  });
+  saveChron();
+
+  const leftover = [];
+  DAYS.forEach(d => [1,2,3].forEach(n => {
+    if (store[d.id+"-t"+n] && !store[d.id+"-d"+n]) leftover.push(store[d.id+"-t"+n]);
+  }));
+  store = { "sound-on": store["sound-on"], "night": store["night"] };
+
+  if (leftover.length && confirm(`${leftover.length} unfinished battle(s) remain:\n\n• ${leftover.slice(0,6).join("\n• ")}${leftover.length>6?"\n…":""}\n\nCarry the first ${Math.min(3,leftover.length)} into Monday?`)) {
+    leftover.slice(0,3).forEach((task,i) => store["mon-t"+(i+1)] = task);
+  }
+  store["week-date"] = weekRange;
+  save();
+}
+function newWeek() {
+  if (!confirm("नई यात्रा आरंभ करें? This week will be recorded in the Chronicles. / Archive this week and begin a new one?")) return;
+  archiveWeek(); cur = 0; setMode("plan");
+}
+
+/* startup */
+$("week-range").textContent = weekRange;
+$("btn-sound").textContent = store["sound-on"] ? "🔊 Conch: on" : "🔇 Conch: off";
+applyNight();
+
+let startMode = null;
+if (weekChanged) {
+  const hadPlan = DAYS.some(d => store[d.id+"-t1"]);
+  if (hadPlan && confirm(`एक नया सप्ताह आरम्भ हो चुका है ॥\nA new week has begun (${weekRange}), but the planner still holds ${storedRange}.\n\nArchive the old week into the Chronicles and plan the new one?`)) {
+    archiveWeek(); startMode = "plan";
+  } else { store["week-date"] = weekRange; save(); }
+}
+const hasPlan = DAYS.some(d => store[d.id+"-t1"]);
+setMode(startMode || (new Date().getDay() === 0 || !hasPlan ? "plan" : "week"));
+</script>
+</body>
+</html>

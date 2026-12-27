@@ -1,0 +1,20 @@
+{
+  "diary.html": {
+    "baseUploadSha256": "634b3a2e2a0ab34dc682ee69bd344139b27ebf7d6550f95727015609f4e56889",
+    "approvedSha256": "10ba60366ab9775fd0100588d8a02c42c1fc193f6931f8e4f1eaa0a49e424f74",
+    "bytes": 1867040,
+    "scope": "Owner-approved Aaj Ki Kahaani writing flow, aligned ruled lines and same-place two-page desktop spread / one-page phone turns; existing storage, backups, export and PWA behavior retained."
+  },
+  "kathaa.html": {
+    "baseUploadSha256": "d5991bbbc375c739030567050795b1d70d2a7ccdc333b2b560f5ebdddfe2c363",
+    "approvedSha256": "f49c5063be5f21ad01aa617320afe62e1913a26f4abcc3c15143d8b4ad676755",
+    "bytes": 56964,
+    "scope": "Owner-requested one-page-at-a-time phone Notes writing layout with Back/Next page turn; original desktop two-page editor and persisted book/note storage retained."
+  },
+  "todo.html": {
+    "baseUploadSha256": "53cf584e36fdf6589a8782b67d521474d567f630ab1340dc628ca8b51cdcf0c5",
+    "approvedSha256": "c340435ccd67792d82d207a2e24e9a23dd57af36c2824fa05e6d1a1ed4145c08",
+    "bytes": 105316,
+    "scope": "Owner-approved original-looking To-Do and four sections, with native call-style Accept/Decline reminder interface and independent free-text one-shot reminder calls; original dharmaTodo tasks, routines, sync, backup and widgets retained. Unchanged original preserved in ../todo-workshop/original-todo.html."
+  }
+}

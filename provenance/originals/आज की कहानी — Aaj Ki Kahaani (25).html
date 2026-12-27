@@ -1,0 +1,3435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>आज की कहानी — Aaj Ki Kahaani</title>
+<meta name="theme-color" content="#4a1010">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aaj Ki Kahaani">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%234a1010'/><text x='32' y='45' font-size='34' text-anchor='middle' fill='%23c9a227'>☸</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Tiro+Devanagari+Sanskrit&family=Crimson+Pro:ital@0;1&display=swap" rel="stylesheet">
+
+<!--
+  PWA NOTE — full offline install needs this file hosted over https with a
+  sw.js sitting next to it. Save the lines below as sw.js:
+
+  const CACHE = 'aaj-ki-kahaani-v1';
+  self.addEventListener('install', e => {
+    e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+    self.skipWaiting();
+  });
+  self.addEventListener('activate', e => {
+    e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  });
+  self.addEventListener('fetch', e => {
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  });
+
+  The app detects it automatically and registers it. From file:// it just
+  skips this silently.
+-->
+
+<style>
+  :root {
+    --parchment: #f4e4c1;
+    --parchment-dark: #ecd9ae;
+    --ink: #3b2410;
+    --gold: #c9a227;
+    --gold-soft: rgba(201,162,39,0.45);
+    --deep-red: #7a1f1f;
+    --dark-red: #4a1010;
+    --saffron: #e08b2d;
+    --muted: #7c6240;
+    --shadow: rgba(59, 36, 16, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Crimson Pro', serif;
+    background: #1a0f08 url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" opacity="0.04"><circle cx="40" cy="40" r="30" fill="none" stroke="%23c9a227" stroke-width="1"/></svg>');
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    perspective: 1400px;               /* lets the cover swing open in 3D */
+  }
+
+  .hidden { display: none !important; }
+
+  /* ================= THE CLOSED BOOK (cover / login) ================= */
+  .book-cover {
+    position: relative;
+    max-width: 360px;
+    width: 100%;
+    aspect-ratio: 2 / 3;              /* a real book: taller than it is wide */
+    margin-top: 3vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      linear-gradient(105deg, rgba(0,0,0,0.35) 0%, transparent 8%),
+      linear-gradient(135deg, #8a2525, var(--dark-red) 60%, #300a0a);
+    border-radius: 6px 14px 14px 6px;
+    border: 3px solid var(--gold);
+    border-left: 12px solid #2e0808;   /* the spine */
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 0 40px rgba(0,0,0,0.4);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    color: var(--parchment);
+    transform-origin: left center;     /* hinge on the spine */
+  }
+
+  .book-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(0,0,0,0);
+    pointer-events: none;
+  }
+
+  .book-cover.opening {
+    animation: cover-open 0.9s cubic-bezier(.55, .05, .35, 1) forwards;
+    pointer-events: none;
+  }
+  .book-cover.opening::after {
+    animation: cover-shade 0.9s cubic-bezier(.55, .05, .35, 1) forwards;
+  }
+  @keyframes cover-open {
+    0%   { transform: rotateY(0deg); opacity: 1; }
+    65%  { opacity: 1; }
+    100% { transform: rotateY(-150deg); opacity: 0; }
+  }
+  @keyframes cover-shade {
+    to { background: rgba(0,0,0,0.65); }
+  }
+
+  .book-cover .emblem {
+    font-size: 3rem;
+    color: var(--gold);
+    display: inline-block;
+    animation: spin 24s linear infinite;
+    text-shadow: 0 0 20px rgba(201,162,39,0.6);
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .book-cover h1 {
+    font-family: 'Yatra One', cursive;
+    font-size: 2.3rem;
+    letter-spacing: 2px;
+    margin: 0.8rem 0 0.2rem;
+    color: var(--gold);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  }
+
+  .book-cover .tagline {
+    font-family: 'Tiro Devanagari Sanskrit', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    margin-bottom: 2rem;
+  }
+
+  .cover-rule {
+    width: 60%;
+    margin: 1.2rem auto;
+    border: none;
+    border-top: 1px solid var(--gold);
+    opacity: 0.5;
+  }
+
+  .book-cover label {
+    display: block;
+    font-family: 'Yatra One', cursive;
+    font-size: 0.95rem;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+    text-align: left;
+  }
+
+  .book-cover input {
+    width: 100%;
+    background: rgba(244,228,193,0.12);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 0.6rem;
+    color: var(--parchment);
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  .book-cover input::placeholder {
+    color: rgba(244,228,193,0.45);
+    font-style: italic;
+  }
+  .book-cover input:focus { outline: 2px solid var(--saffron); }
+
+  .book-cover button {
+    font-family: 'Yatra One', cursive;
+    background: linear-gradient(135deg, var(--saffron), var(--deep-red));
+    color: var(--parchment);
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 0.55rem 1.6rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .book-cover button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+
+  .author-line {
+    font-style: italic;
+    color: var(--parchment-dark);
+    margin-bottom: 1.2rem;
+  }
+  .author-line b { color: var(--gold); font-style: normal; }
+
+  .cover-error {
+    color: #ffb08a;
+    font-style: italic;
+    min-height: 1.3em;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ================= THE OPEN BOOK ================= */
+  .book {
+    position: relative;
+    max-width: 880px;
+    width: 100%;
+    margin-top: 4vh;
+    background: var(--parchment);
+    border-radius: 6px 14px 14px 6px;
+    border: 3px solid var(--gold);
+    border-left: 12px solid #2e0808;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 0 60px rgba(200,160,90,0.12);
+    overflow: hidden;
+    transform-origin: left center;
+  }
+
+  .book.open-anim {
+    animation: book-open 0.85s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  @keyframes book-open {
+    0%   { opacity: 0; transform: rotateY(-70deg) scaleX(0.5); }
+    50%  { opacity: 1; }
+    100% { opacity: 1; transform: rotateY(0deg) scaleX(1); }
+  }
+
+  .book.open-anim .topbar { animation: pages-settle 0.45s ease-out 0.5s both; }
+  .book.open-anim main    { animation: pages-settle 0.5s  ease-out 0.65s both; }
+  .book.open-anim footer  { animation: pages-settle 0.45s ease-out 0.8s both; }
+  @keyframes pages-settle {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .book.open-anim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 35%, rgba(255,244,214,0.55) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: sheen 0.9s ease-out 0.7s forwards;
+  }
+  @keyframes sheen { to { transform: translateX(120%); } }
+
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar {
+    position: relative;
+    background: linear-gradient(135deg, var(--deep-red), var(--dark-red));
+    border-bottom: 1px solid var(--gold);
+    padding: 0.55rem 1.2rem;
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+  }
+
+  .brand {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Yatra One', cursive;
+    font-size: 1.2rem;
+    color: var(--gold);
+    cursor: pointer;
+    background: none;
+    border: none;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .brand::before { content: "☸ "; opacity: 0.55; font-size: 0.95rem; }
+  .brand:hover { text-shadow: 0 0 12px rgba(201,162,39,0.8); }
+
+  .menu-btn {
+    background: none;
+    border: 1px solid var(--gold-soft);
+    border-radius: 8px;
+    color: var(--gold);
+    font-size: 1.05rem;
+    padding: 0.25rem 0.8rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .menu-btn:hover { background: rgba(201,162,39,0.18); border-color: var(--gold); }
+
+  /* ---------- sidebar drawer ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 4, 2, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 90;
+    animation: fadein 0.2s ease-out;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 290px;
+    max-width: 85vw;
+    z-index: 100;
+    background: linear-gradient(160deg, #300a0a, var(--dark-red) 55%, var(--deep-red));
+    border-right: 2px solid var(--gold);
+    box-shadow: 8px 0 30px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+  .drawer.open { transform: none; }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.2rem;
+    border-bottom: 1px solid var(--gold-soft);
+  }
+  .drawer-title {
+    font-family: 'Yatra One', cursive;
+    color: var(--gold);
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+  }
+  .drawer-title::before { content: "☸ "; opacity: 0.55; }
+  .drawer-close {
+    background: none;
+    border: none;
+    color: var(--parchment-dark);
+    font-size: 1.15rem;
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+  }
+  .drawer-close:hover { color: var(--gold); }
+
+  .drawer-user {
+    padding: 0.9rem 1.2rem;
+    font-style: italic;
+    color: var(--parchment-dark);
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--gold-soft);
+  }
+  .drawer-user b { color: var(--gold); font-style: normal; }
+
+  .drawer nav {
+    display: flex;
+    flex-direction: column;
+    padding: 0.8rem 0.7rem;
+    gap: 0.25rem;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .drawer nav button {
+    font-family: 'Yatra One', cursive;
+    font-size: 0.95rem;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--parchment);
+    padding: 0.75rem 0.9rem;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s;
+  }
+  .drawer nav button:hover { background: rgba(201,162,39,0.16); }
+
+  .drawer nav .sep {
+    border: none;
+    border-top: 1px solid var(--gold-soft);
+    margin: 0.5rem 0.4rem;
+    opacity: 0.6;
+  }
+
+  .drawer-foot {
+    padding: 0.9rem 1.2rem;
+    border-top: 1px solid var(--gold-soft);
+    font-family: 'Tiro Devanagari Sanskrit', serif;
+    color: var(--gold);
+    font-size: 0.8rem;
+    text-align: center;
+    opacity: 0.8;
+  }
+
+  main { padding: 0; }
+  .inner-pad { padding: 1.6rem 2rem 2.4rem; }
+
+  /* ================= HOME ================= */
+
+  .home-hero {
+    text-align: center;
+    padding: 2.6rem 1rem 1.6rem;
+  }
+  .home-hero h2 {
+    font-family: 'Yatra One', cursive;
+    color: var(--deep-red);
+    font-size: 2rem;
+    line-height: 1.25;
+  }
+  .home-hero .date {
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    font-size: 1.02rem;
+  }
+
+  .home-body { max-width: 560px; margin: 0 auto; padding: 0 1.2rem 2.2rem; }
+
+  .shloka-frame {
+    border: 1px solid var(--gold-soft);
+    border-radius: 8px;
+    background: rgba(201,162,39,0.06);
+    padding: 1rem 1.2rem;
+    text-align: center;
+    font-family: 'Tiro Devanagari Sanskrit', serif;
+    color: var(--deep-red);
+    font-size: 1.02rem;
+    margin-bottom: 1.4rem;
+  }
+  .shloka-frame small {
+    display: block;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0.3rem;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  .vow-recall {
+    background: rgba(122,31,31,0.07);
+    border-left: 3px solid var(--saffron);
+    border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    margin-bottom: 1.4rem;
+  }
+  .vow-recall .k {
+    font-family: 'Yatra One', cursive;
+    color: var(--deep-red);
+    font-size: 0.82rem;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  .vow-recall .v { font-style: italic; }
+
+  .cta {
+    display: block;
+    width: 100%;
+    font-family: 'Yatra One', cursive;
+    background: linear-gradient(135deg, var(--saffron), var(--deep-red));
+    color: var(--parchment);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 5px 14px var(--shadow); }
+
+  .cta-hint {
+    text-align: center;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 0.5rem;
+  }
+
+  .read-link-wrap { text-align: center; margin: 1rem 0 1.8rem; }
+  .read-link {
+    background: none;
+    border: none;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 0.98rem;
+    color: var(--deep-red);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .read-link:hover { color: var(--saffron); }
+
+  .toc-head {
+    font-family: 'Yatra One', cursive;
+    color: var(--deep-red);
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 0.6rem;
+  }
+  .toc-head::before, .toc-head::after { content: "❧"; color: var(--gold); margin: 0 0.5rem; font-size: 0.85rem; }
+
+  .toc { list-style: none; }
+  .toc li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.4rem 0.2rem;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .toc li:hover { background: rgba(201,162,39,0.12); }
+  .toc .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+  .toc .dots { flex: 1; border-bottom: 2px dotted rgba(59,36,16,0.35); transform: translateY(-3px); }
+  .toc .d { font-style: italic; color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+  .toc-empty { font-style: italic; color: var(--muted); text-align: center; padding: 0.5rem 0; }
+
+  /* ================= WRITE ================= */
+  .spread { display: grid; grid-template-columns: 1fr 1fr; }
+
+  .page-left, .page-right { padding: 1.8rem 1.9rem 2rem; background: var(--parchment); }
+  .page-left {
+    position: relative;
+    padding-bottom: 3.4rem;
+    border-right: 1px solid rgba(59,36,16,0.18);
+  }
+
+  @media (max-width: 700px) {
+    .spread { grid-template-columns: 1fr; }
+    .page-left { border-right: none; border-bottom: 1px solid rgba(59,36,16,0.18); }
+  }
+
+  .page-heading {
+    font-family: 'Yatra One', cursive;
+    color: var(--deep-red);
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 1.3rem;
+  }
+  .page-heading::before, .page-heading::after { content: "❧"; color: var(--gold); margin: 0 0.5rem; font-size: 0.85rem; }
+
+  .title-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(59,36,16,0.3);
+    padding: 0.4rem 0.1rem;
+    font-family: 'Yatra One', cursive;
+    font-size: 1.25rem;
+    color: var(--deep-red);
+    margin-bottom: 1.3rem;
+  }
+  .title-input:focus { outline: none; border-bottom-color: var(--saffron); }
+  .title-input::placeholder { color: rgba(122,31,31,0.4); font-family: 'Crimson Pro', serif; font-style: italic; font-size: 1.05rem; }
+
+  .body-input {
+    width: 100%;
+    min-height: 320px;
+    resize: vertical;
+    border: none;
+    background: repeating-linear-gradient(
+      transparent,
+      transparent 1.8em,
+      rgba(122,31,31,0.14) 1.8em,
+      rgba(122,31,31,0.14) calc(1.8em + 1px)
+    );
+    background-attachment: local;
+    line-height: 1.8em;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.2rem;
+    color: var(--ink);
+    padding: 0 0.15rem;
+  }
+  .body-input:focus { outline: none; }
+  .body-input::placeholder { color: rgba(59,36,16,0.4); font-style: italic; }
+  .page-right .body-input { min-height: 388px; }
+
+  .attach-plus {
+    position: absolute;
+    right: 1.2rem;
+    bottom: 1rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: none;
+    border: 1px solid var(--gold-soft);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  }
+  .attach-plus::before, .attach-plus::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background: var(--deep-red);
+    border-radius: 1px;
+    transform: translate(-50%, -50%);
+  }
+  .attach-plus::before { width: 12px; height: 2px; }
+  .attach-plus::after  { width: 2px;  height: 12px; }
+  .attach-plus:hover { background: rgba(201,162,39,0.14); border-color: var(--gold); transform: scale(1.1); }
+  .attach-plus.has-photo { background: var(--deep-red); border-color: var(--deep-red); }
+  .attach-plus.has-photo::before, .attach-plus.has-photo::after { background: var(--parchment); }
+
+  .attach-preview { margin: 1rem auto 0; max-width: 200px; animation: fadein 0.25s ease-out; }
+  .attach-preview img {
+    display: block;
+    width: 100%;
+    padding: 4px;
+    background: #fffaf0;
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px var(--shadow);
+    transform: rotate(-1.5deg);
+  }
+  .attach-remove {
+    display: block;
+    margin: 0.5rem auto 0;
+    background: none;
+    border: none;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .attach-remove:hover { color: var(--deep-red); }
+
+  .manan-strip {
+    border-top: 1px solid rgba(59,36,16,0.18);
+    padding: 1.4rem 1.9rem 2rem;
+    background: var(--parchment);
+  }
+  .manan-toggle {
+    display: block;
+    margin: 0 auto 1.2rem;
+    background: none;
+    border: 1px solid var(--gold-soft);
+    border-radius: 8px;
+    font-family: 'Yatra One', cursive;
+    font-size: 0.9rem;
+    color: var(--deep-red);
+    padding: 0.45rem 1.3rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .manan-toggle:hover { background: rgba(201,162,39,0.12); }
+  .manan-panel { animation: fadein 0.25s ease-out; max-width: 620px; margin: 0 auto; }
+
+  .field { margin-bottom: 1.2rem; }
+  .field label {
+    display: block;
+    font-family: 'Yatra One', cursive;
+    color: var(--deep-red);
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+  .field input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(59,36,16,0.3);
+    padding: 0.4rem 0.1rem;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+  .field input:focus { outline: none; border-bottom-color: var(--saffron); }
+  .field input::placeholder { color: rgba(59,36,16,0.4); font-style: italic; }
+
+  .yoddha-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--parchment) url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8"><path d="M1 1l5 5 5-5" fill="none" stroke="%237a1f1f" stroke-width="2" stroke-linecap="round"/></svg>') no-repeat right 0.9rem center;
+    border: 1px solid var(--gold-soft);
+    border-radius: 8px;
+    padding: 0.55rem 2.2rem 0.55rem 0.9rem;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.05rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .yoddha-select:hover { border-color: var(--gold); }
+  .yoddha-select:focus { outline: none; border-color: var(--saffron); box-shadow: 0 0 0 2px rgba(224,139,45,0.25); }
+  .yoddha-select option { background: #f4e4c1; color: #3b2410; font-family: 'Crimson Pro', serif; }
+  .yoddha-select.placeholder { color: rgba(59,36,16,0.4); font-style: italic; }
+  .yoddha-select option[value=""] { color: rgba(59,36,16,0.4); font-style: italic; }
+  .yoddha-hint { font-style: italic; color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; min-height: 1.2em; }
+
+  .draft-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin: 1.2rem 1.9rem 0;
+    padding: 0.6rem 0.9rem;
+    border: 1px dashed var(--saffron);
+    border-radius: 8px;
+    background: rgba(224,139,45,0.08);
+    font-style: italic;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .draft-banner button {
+    background: none;
+    border: none;
+    color: var(--deep-red);
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .save-wrap { text-align: center; margin-top: 1.4rem; }
+  .save-wrap button {
+    font-family: 'Yatra One', cursive;
+    background: linear-gradient(135deg, var(--saffron), var(--deep-red));
+    color: var(--parchment);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 0.7rem 2.2rem;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .save-wrap button:hover { transform: translateY(-2px); box-shadow: 0 5px 14px var(--shadow); }
+  /* ================= SETTINGS ================= */
+  .settings-wrap { max-width: 480px; margin: 0 auto; }
+  .settings-note { font-style: italic; color: var(--muted); font-size: 0.9rem; margin-top: -0.7rem; margin-bottom: 1.2rem; }
+  .settings-msg { text-align: center; font-style: italic; color: var(--deep-red); min-height: 1.3em; margin-top: 0.8rem; }
+
+  /* ================= READ ================= */
+  .page-title {
+    font-family: 'Yatra One', cursive;
+    color: var(--deep-red);
+    font-size: 1.35rem;
+    text-align: center;
+    margin: 0.4rem 0 0.4rem;
+  }
+  .parva-count { text-align: center; font-style: italic; color: var(--muted); margin-bottom: 1.4rem; }
+
+  .filter-chip {
+    display: block;
+    margin: 0 auto 1.2rem;
+    width: fit-content;
+    background: var(--deep-red);
+    color: var(--parchment);
+    border: none;
+    border-radius: 999px;
+    padding: 0.3rem 1rem;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .entry {
+    border: 1px solid var(--gold-soft);
+    border-left: 4px solid var(--deep-red);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.1rem;
+    position: relative;
+    background: rgba(201,162,39,0.04);
+  }
+  .entry h3 {
+    font-family: 'Yatra One', cursive;
+    color: var(--deep-red);
+    font-size: 1.1rem;
+    padding-right: 4rem;
+  }
+  .entry .meta { font-size: 0.85rem; color: var(--muted); font-style: italic; margin: 0.2rem 0 0.6rem; }
+  .entry .mood {
+    display: inline-block;
+    background: var(--deep-red);
+    color: var(--parchment);
+    border-radius: 999px;
+    padding: 0.08rem 0.7rem;
+    font-size: 0.78rem;
+    margin-left: 0.4rem;
+    font-style: normal;
+  }
+  .entry p { line-height: 1.7; white-space: pre-wrap; font-size: 1.08rem; }
+  .entry .entry-img {
+    display: block;
+    max-width: 320px;
+    width: 100%;
+    margin: 0.8rem 0 0.2rem;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px var(--shadow);
+    transform: rotate(-1deg);
+  }
+  .entry .seekh, .entry .vow, .entry .aabhaar, .entry .krodh {
+    margin-top: 0.7rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .entry .seekh { background: rgba(201,162,39,0.14); border-left: 3px solid var(--gold); }
+  .entry .vow   { background: rgba(122,31,31,0.07); border-left: 3px solid var(--saffron); font-style: italic; }
+  .entry .aabhaar { background: rgba(110,130,50,0.12); border-left: 3px solid #7a8a3a; }
+
+  .entry .del, .entry .edit {
+    position: absolute;
+    top: 0.7rem;
+    background: none;
+    border: none;
+    color: #a0703a;
+    font-size: 1.05rem;
+    cursor: pointer;
+    padding: 0.2rem 0.4rem;
+  }
+  .entry .del  { right: 0.7rem; }
+  .entry .edit { right: 2.3rem; font-size: 1rem; }
+  .entry .del:hover, .entry .edit:hover { color: var(--deep-red); }
+
+  .empty { text-align: center; padding: 2rem; color: var(--muted); font-style: italic; }
+
+  /* ================= AANKDE (stats) ================= */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin-bottom: 0.6rem; }
+  .stat-card { border: 1px solid var(--gold-soft); border-radius: 10px; background: rgba(201,162,39,0.05); padding: 0.9rem 0.6rem; text-align: center; }
+  .stat-num { font-family: 'Yatra One', cursive; font-size: 1.6rem; color: var(--deep-red); }
+  .stat-num.small { font-size: 1.05rem; }
+  .stat-label { font-size: 0.82rem; color: var(--muted); font-style: italic; }
+  .stats-sub { font-family: 'Yatra One', cursive; color: var(--deep-red); font-size: 0.95rem; letter-spacing: 1px; text-align: center; margin: 1.6rem 0 0.9rem; }
+  .stats-sub::before, .stats-sub::after { content: "❧"; color: var(--gold); margin: 0 0.5rem; font-size: 0.85rem; }
+  .bar-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.55rem; }
+  .bar-name { width: 42%; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 0.8rem; background: rgba(59,36,16,0.08); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--saffron), var(--deep-red)); border-radius: 999px; }
+  .bar-count { font-style: italic; color: var(--muted); font-size: 0.85rem; min-width: 1.4rem; text-align: right; }
+  .bars-empty { font-style: italic; color: var(--muted); text-align: center; padding: 0.6rem 0; }
+
+  /* ================= PANCHANG (calendar) ================= */
+  .cal-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem; }
+  .cal-nav button {
+    background: none;
+    border: 1px solid var(--gold-soft);
+    border-radius: 8px;
+    color: var(--deep-red);
+    font-size: 1.1rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    cursor: pointer;
+  }
+  .cal-nav button:hover { background: rgba(201,162,39,0.14); border-color: var(--gold); }
+  #cal-label { font-family: 'Yatra One', cursive; color: var(--deep-red); font-size: 1.15rem; min-width: 11rem; text-align: center; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; max-width: 420px; margin: 0 auto; }
+  .cal-dow { text-align: center; font-family: 'Yatra One', cursive; font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0; }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    position: relative;
+  }
+  .cal-day.written { background: rgba(201,162,39,0.14); border-color: var(--gold-soft); color: var(--deep-red); font-weight: bold; cursor: pointer; }
+  .cal-day.written::after { content: "❧"; position: absolute; top: 2px; right: 4px; font-size: 0.55rem; color: var(--gold); }
+  .cal-day.written:hover { background: rgba(201,162,39,0.3); }
+  .cal-day.today { border: 2px solid var(--saffron); }
+  .cal-hint { text-align: center; font-style: italic; color: var(--muted); font-size: 0.85rem; margin-top: 0.9rem; }
+
+  footer {
+    text-align: center;
+    padding: 0.85rem;
+    font-family: 'Tiro Devanagari Sanskrit', serif;
+    color: var(--gold);
+    background: linear-gradient(135deg, var(--dark-red), var(--deep-red));
+    border-top: 1px solid var(--gold);
+    font-size: 0.9rem;
+  }
+
+  /* ================= CHINH (tags) & TAARE (rating) ================= */
+  .tag-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .tag-chip {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    background: rgba(201,162,39,0.14);
+    border: 1px solid var(--gold-soft);
+    border-radius: 999px;
+    padding: 0.15rem 0.35rem 0.15rem 0.75rem;
+    font-size: 0.9rem;
+    color: var(--deep-red);
+    animation: fadein 0.2s ease-out;
+  }
+  .tag-chip .x {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 0.75rem; padding: 0.05rem 0.2rem;
+  }
+  .tag-chip .x:hover { color: var(--deep-red); }
+
+  .stars { display: flex; gap: 0.25rem; }
+  .star {
+    background: none; border: none; cursor: pointer;
+    font-size: 1.6rem; line-height: 1; padding: 0.05rem;
+    color: rgba(59,36,16,0.25);
+    transition: color 0.12s, transform 0.12s;
+  }
+  .star.on { color: var(--gold); text-shadow: 0 0 6px rgba(201,162,39,0.5); }
+  .star:hover { transform: scale(1.15); }
+
+  .rating-line { color: var(--saffron); font-size: 1rem; letter-spacing: 2px; margin: 0.15rem 0 0.4rem; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.7rem; }
+  .tag-mini {
+    background: rgba(201,162,39,0.12);
+    border: 1px solid var(--gold-soft);
+    border-radius: 999px;
+    color: var(--deep-red);
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.8rem;
+    padding: 0.08rem 0.6rem;
+    cursor: pointer;
+  }
+  .tag-mini:hover { background: rgba(201,162,39,0.3); }
+
+  /* ================= DHUNDH ================= */
+  .dhundh-search {
+    display: block; margin: 0 auto 1.1rem; max-width: 340px; width: 100%;
+    background: transparent; border: none;
+    border-bottom: 1px solid rgba(59,36,16,0.3);
+    padding: 0.4rem 0.1rem;
+    font-family: 'Crimson Pro', serif; font-size: 1.05rem;
+    color: var(--ink); text-align: center;
+  }
+  .dhundh-search:focus { outline: none; border-bottom-color: var(--saffron); }
+  .dhundh-chips { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+  .dhundh-chip {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(201,162,39,0.08);
+    border: 1px solid var(--gold-soft);
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    font-family: 'Crimson Pro', serif; font-size: 1rem;
+    color: var(--ink); cursor: pointer;
+    transition: background 0.15s, transform 0.15s, border-color 0.15s;
+  }
+  .dhundh-chip:hover { background: rgba(201,162,39,0.22); border-color: var(--gold); transform: translateY(-2px); }
+  .chip-count { background: var(--deep-red); color: var(--parchment); border-radius: 999px; font-size: 0.75rem; padding: 0.05rem 0.55rem; }
+  .chip-avg { color: var(--saffron); font-size: 0.85rem; font-style: italic; }
+  .dhundh-back {
+    display: block; margin: 0 auto 1rem;
+    background: none; border: 1px solid var(--gold-soft); border-radius: 8px;
+    font-family: 'Crimson Pro', serif; font-style: italic;
+    color: var(--deep-red); font-size: 0.95rem;
+    padding: 0.35rem 1rem; cursor: pointer;
+  }
+  .dhundh-back:hover { background: rgba(201,162,39,0.12); border-color: var(--gold); }
+  .dhundh-stats { text-align: center; font-style: italic; color: var(--muted); margin: -0.6rem 0 1.3rem; }
+
+  /* ================= NISHA MODE (night) ================= */
+  body.nisha {
+    --parchment: #2b1d12;
+    --ink: #e9d8b5;
+    --gold: #d9b84a;
+    --gold-soft: rgba(217,184,74,0.5);
+    --deep-red: #cf7f63;
+    --saffron: #f0a35e;
+    --muted: #b39a6e;
+    --shadow: rgba(0,0,0,0.55);
+    background-color: #0a0503;
+  }
+  body.nisha .book-cover, body.nisha .book-cover input,
+  body.nisha .drawer nav button, body.nisha .cta,
+  body.nisha .save-wrap button, body.nisha .entry .mood,
+  body.nisha .filter-chip { color: #ecd9ae; }
+  body.nisha .attach-plus.has-photo::before, body.nisha .attach-plus.has-photo::after { background: #ecd9ae; }
+  body.nisha .body-input {
+    background: repeating-linear-gradient(transparent, transparent 1.8em, rgba(217,184,74,0.16) 1.8em, rgba(217,184,74,0.16) calc(1.8em + 1px));
+  }
+  body.nisha .page-left, body.nisha .manan-strip { border-color: rgba(233,216,181,0.15); }
+  body.nisha .title-input, body.nisha .field input { border-bottom-color: rgba(233,216,181,0.3); }
+  body.nisha .toc .dots { border-bottom-color: rgba(233,216,181,0.3); }
+  body.nisha .title-input::placeholder, body.nisha .body-input::placeholder,
+  body.nisha .field input::placeholder, body.nisha .yoddha-select.placeholder { color: rgba(233,216,181,0.45); }
+  body.nisha .yoddha-select option { background: #2b1d12; color: #e9d8b5; }
+  body.nisha .shloka-frame { background: rgba(217,184,74,0.08); }
+  body.nisha .vow-recall { background: rgba(201,94,90,0.12); }
+  body.nisha .entry { background: rgba(217,184,74,0.07); }
+  body.nisha .entry .seekh { background: rgba(217,184,74,0.12); }
+  body.nisha .entry .vow { background: rgba(201,94,90,0.12); }
+  body.nisha .entry .aabhaar { background: rgba(140,160,70,0.15); }
+  body.nisha .entry .del, body.nisha .entry .edit { color: #c9a06a; }
+  body.nisha .attach-preview img { background: #3d2c1a; }
+  body.nisha .bar-track { background: rgba(233,216,181,0.1); }
+  body.nisha .cal-day.written { background: rgba(217,184,74,0.18); }
+  body.nisha .cal-day.written:hover { background: rgba(217,184,74,0.32); }
+  body.nisha .tag-chip, body.nisha .tag-mini, body.nisha .dhundh-chip { color: #e9d8b5; }
+  body.nisha .star { color: rgba(233,216,181,0.3); }
+  body.nisha .star.on { color: #d9b84a; }
+  body.nisha .dhundh-search { border-bottom-color: rgba(233,216,181,0.3); color: #e9d8b5; }
+  body.nisha .rating-line, body.nisha .chip-avg { color: #f0a35e; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-cover.opening, .book-cover.opening::after,
+    .book.open-anim, .book.open-anim::after,
+    .book.open-anim .topbar, .book.open-anim main, .book.open-anim footer {
+      animation-duration: 0.01s;
+      animation-delay: 0s;
+    }
+  }
+
+  .rd-tools{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1.2rem}
+  .rd-tools .dhundh-search{grid-column:1/-1;max-width:none;margin:0 0 .2rem}
+  .rd-tools .yoddha-select{font-size:.95rem}
+  .rd-tools .sort{grid-column:1/-1}
+  .entry.compact{cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .entry.compact:hover{transform:translateY(-2px);box-shadow:0 4px 14px var(--shadow)}
+  .entry.compact h3{padding-right:0}
+  .cline{font-size:.88rem;color:var(--muted);margin:.25rem 0 .5rem}
+  .cprev{font-size:1rem;line-height:1.45;opacity:.85}
+  .cmore{display:block;margin-top:.4rem;font-size:.8rem;color:var(--deep-red);font-style:italic}
+  .collapse-btn{display:block;margin:.8rem auto 0;background:none;border:1px solid var(--gold-soft);border-radius:999px;padding:.2rem .9rem;font-family:'Crimson Pro',serif;color:var(--muted);cursor:pointer}
+  body.nisha .cmore{color:#f0a35e}
+
+  .rd-tools{display:flex;flex-direction:column;gap:.7rem}
+  .rd-tools .dhundh-search{margin:0 auto}
+  .rd-tools .yoddha-select{max-width:340px;margin:0 auto}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+  .cards .entry{margin-bottom:0}
+  .cards .entry:not(.compact){grid-column:1/-1}
+  .cards .empty{grid-column:1/-1}
+  .entry.compact{display:flex;flex-direction:column;gap:.4rem;border-left-width:1px;border-top:4px solid var(--deep-red)}
+  .ctop{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+  .cy{font-family:'Yatra One',cursive;font-size:.85rem;color:var(--deep-red)}
+  .cy .em{font-size:1.6rem;margin-right:.35rem;vertical-align:middle}
+  .cstars{color:var(--saffron);letter-spacing:1px;white-space:nowrap}
+  .cprev{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .fchips{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+  .fchip{background:transparent;border:1px solid var(--gold);border-radius:999px;padding:.25rem .8rem;font-family:'Crimson Pro',serif;font-size:.95rem;color:var(--ink);cursor:pointer}
+  .fchip.on{background:var(--deep-red);border-color:var(--deep-red);color:var(--parchment)}
+  mark{background:rgba(224,139,45,.4);color:inherit;border-radius:2px}
+  .pv-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
+  .pv-picker{max-height:260px;overflow:auto;border:1px solid var(--gold-soft);border-radius:8px;padding:.4rem;margin-bottom:1rem}
+  .pk-row{display:flex;gap:.6rem;padding:.3rem .4rem;cursor:pointer;font-size:.95rem}
+  .drawer-label{font-size:.8rem;letter-spacing:1px;color:var(--gold);padding:.3rem 1rem;opacity:.8}
+  body.nisha .fchip{color:#e9d8b5}
+  body.nisha .fchip.on{color:#f4e4c1}
+
+  .sbar-row{display:flex;gap:.6rem;align-items:center;max-width:520px;width:100%;margin:0 auto}
+  .sbar{flex:1;display:flex;align-items:center;background:var(--parchment);border:1px solid var(--gold-soft);border-radius:999px;padding:.15rem .3rem .15rem 1rem}
+  .sbar:focus-within{border-color:var(--saffron);box-shadow:0 0 0 2px rgba(224,139,45,.25)}
+  .sbar input{flex:1;min-width:0;background:transparent;border:none;outline:none;font-family:'Crimson Pro',serif;font-size:1.05rem;color:var(--ink);padding:.4rem 0}
+  .sicon{display:grid;place-items:center;width:38px;height:38px;flex:none;background:transparent;border:none;border-radius:50%;color:var(--deep-red);cursor:pointer;position:relative}
+  .sicon:hover{background:rgba(201,162,39,.2)}
+  .fbtn{border:1px solid var(--gold-soft);background:var(--parchment)}
+  .fbtn.on{background:var(--deep-red);color:var(--parchment);border-color:var(--deep-red)}
+  .fbtn.dot::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--saffron)}
+  .fpanel{display:flex;flex-direction:column;gap:.7rem;padding:.9rem;border:1px dashed var(--gold-soft);border-radius:10px;animation:fadein .2s ease-out}
+  .fpanel.hidden{display:none}
+  body.nisha .sbar,body.nisha .fbtn{background:rgba(217,184,74,.07)}
+  body.nisha .sbar input{color:#e9d8b5}
+  body.nisha .sicon{color:#f0a35e}
+
+  .rd-tools{position:relative}
+  .fpanel{position:absolute;top:100%;right:0;margin-top:6px;z-index:20;width:min(260px,100%);background:var(--parchment);border:1px solid var(--gold-soft);border-radius:10px;box-shadow:0 8px 24px var(--shadow);padding:.5rem;gap:.5rem}
+  .fpanel .fchips{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:.1rem}
+  .fpanel .fchip{border:none;border-radius:6px;text-align:left;padding:.4rem .7rem}
+  .fpanel .fchip:not(.on):hover{background:rgba(201,162,39,.2)}
+  .fpanel .yoddha-select{max-width:none;width:100%;margin:0}
+  body.nisha .fpanel{background:#2a1a0e;border-color:rgba(233,216,181,.25)}
+
+  .fpanel{width:min(320px,100%)}
+  .fpanel .fchips{display:grid;grid-template-columns:1fr 1fr;gap:.3rem}
+  .fpanel .fchip{text-align:center;font-size:.9rem;padding:.3rem .4rem;border:1px solid var(--gold-soft)}
+  .fpanel .fchip.on{border-color:var(--deep-red)}
+
+  .bk-banner{margin:1rem auto 0;max-width:420px;text-align:center;font-size:.95rem;color:var(--muted);border:1px dashed var(--gold-soft);border-radius:10px;padding:.7rem}
+  .bk-banner button{margin:.5rem .25rem 0}
+
+  .r1{--rc:#c0392b}.r2{--rc:#e07a2d}.r3{--rc:#d9b930}.r4{--rc:#8fb33e}.r5{--rc:#3f9142}
+  .cal-day.written.rc,.rc-day.rc{background:var(--rc);border-color:var(--rc);color:#fff}
+  .cal-day.written.rc.r3,.rc-day.rc.r3{color:#3b2410}
+  .cal-day.written.rc:hover{filter:brightness(1.12);background:var(--rc)}
+  .cal-legend{display:flex;flex-wrap:wrap;gap:.5rem .8rem;justify-content:center;align-items:center;font-size:.8rem;color:var(--muted);margin-top:.8rem}
+  .cal-legend .sw{width:14px;height:14px;border-radius:3px;display:inline-block;background:var(--rc);vertical-align:middle;margin-right:.2rem}
+  .fav-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.15rem;line-height:1;padding:0 .1rem}
+  .entry .fav-btn.on{color:#c0392b}
+  #pv-summary{margin-bottom:1rem}
+  .rc-strip{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;margin:.8rem 0}
+  .rc-day{width:34px;height:34px;border-radius:6px;border:1px solid var(--gold-soft);display:grid;place-items:center;font-size:.8rem;color:var(--muted);line-height:1.05;text-align:center}
+  .rc-day small{display:block;font-size:.55rem;opacity:.8}
+  .rc-line{margin:.2rem auto 1rem;max-width:520px}
+  .entry .krodh { background: rgba(192,57,43,0.10); border-left: 3px solid #c0392b; }
+  body.nisha .entry .krodh { background: rgba(201,94,90,0.15); }
+  .entry:not(.compact) h3 { padding-right: 7rem; }
+  .pv-menu { position: absolute; right: 0.7rem; top: 2.5rem; z-index: 15; width: min(240px, 85%); max-height: 240px; overflow: auto; background: var(--parchment); border: 1px solid var(--gold-soft); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); padding: 0.4rem; }
+  .pv-menu label { display: flex; gap: 0.5rem; align-items: center; padding: 0.3rem 0.4rem; border-radius: 6px; cursor: pointer; font-size: 0.95rem; color: var(--ink); }
+  .pv-menu label:hover { background: rgba(201,162,39,0.2); }
+  .pv-menu .pv-new { width: 100%; margin-top: 0.3rem; background: transparent; border: none; border-bottom: 1px solid rgba(59,36,16,0.3); font-family: 'Crimson Pro', serif; font-size: 0.95rem; padding: 0.3rem; color: var(--ink); }
+  .pv-menu .pv-new:focus { outline: none; border-bottom-color: var(--saffron); }
+  body.nisha .pv-menu { background: #2a1a0e; }
+  body.nisha .pv-menu label, body.nisha .pv-menu .pv-new { color: #e9d8b5; }
+  .entry.lockedc h3, .entry.lockedc .cprev { color: var(--deep-red); opacity: 0.8; letter-spacing: 1px; word-break: break-all; }
+  .entry.lockedc { background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgba(201,162,39,0.07) 14px 15px); }
+</style>
+</head>
+<body>
+
+<!-- ============ THE CLOSED BOOK (cover / login) ============ -->
+<div class="book-cover" id="view-cover">
+  <span class="emblem">☸</span>
+  <h1>आज की कहानी</h1>
+  <div class="tagline">यह वक़्त भी गुज़र जाएगा — Ek Yoddha Ki Dairy</div>
+  <hr class="cover-rule">
+
+  <div id="cover-setup" class="hidden">
+    <input type="text" id="setup-name" placeholder="Aap Ka Naam, Yoddha" maxlength="30" autocomplete="off">
+    <input type="password" id="setup-pin" placeholder="Gupt Mantra (optional)" maxlength="20" autocomplete="new-password">
+    <div class="cover-error" id="setup-error"></div>
+    <button id="setup-btn">Kitaab Shuru Karo 📖</button>
+  </div>
+
+  <div id="cover-login" class="hidden">
+    <div class="author-line">likhi ja rahi hai <b id="login-name"></b> ke dwara</div>
+    <div id="pin-wrap" class="hidden">
+      <label for="login-pin" id="login-label">Gupt mantra bolo</label>
+      <input type="password" id="login-pin" placeholder="Your passcode" maxlength="20" autocomplete="off">
+    </div>
+    <div class="cover-error" id="login-error"></div>
+    <button id="open-btn">Kitaab Kholo 📖</button>
+  </div>
+</div>
+
+<!-- ============ SIDEBAR DRAWER ============ -->
+<div class="overlay hidden" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <span class="drawer-title">आज की कहानी</span>
+    <button class="drawer-close" id="drawer-close" title="Band karo">✕</button>
+  </div>
+  <div class="drawer-user">likhi ja rahi hai <b id="drawer-name"></b> ke dwara</div>
+  <nav>
+    <button id="nav-write">✍️ Naya Adhyaya</button>
+    <button id="nav-read">📖 Puraane Adhyaya</button>
+    <hr class="sep">
+    <div class="drawer-label">🚩 PARVA</div>
+    <div id="drawer-parvas"></div>
+    <hr class="sep">
+    <button id="nav-cal">📅 Panchang</button>
+    <button id="nav-stats">📊 Aankde</button>
+    <hr class="sep">
+    <button id="nav-backup">☁️ Auto Backup</button>
+    <button id="nav-export">📤 Kitaab Bachao</button>
+    <button id="nav-import">📥 Kitaab Wapas Lao</button>
+    <input type="file" id="import-input" accept=".json,application/json" class="hidden">
+    <hr class="sep">
+    <button id="nav-settings">⚙️ Naam / Mantra</button>
+    <button id="nav-night">🌙 Nisha Mode</button>
+    <button id="nav-close">📕 Kitaab Band Karo</button>
+  </nav>
+  <div class="drawer-foot">यत्र धर्मस्तत्र जयः</div>
+</aside>
+
+<!-- ============ THE OPEN BOOK ============ -->
+<div class="book hidden" id="book">
+  <div class="topbar">
+    <button class="menu-btn" id="menu-btn" title="Menu">☰</button>
+    <button class="brand" id="brand">आज की कहानी</button>
+  </div>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section id="view-home">
+      <div class="home-hero">
+        <h2 id="greet"></h2>
+        <div class="date" id="today-date"></div>
+        <div class="date" id="home-streak"></div>
+      </div>
+
+      <div class="home-body">
+        <div class="shloka-frame" id="shloka"></div>
+
+        <div class="vow-recall hidden" id="vow-recall">
+          <span class="k">Kal ki pratigya yaad hai?</span>
+          <span class="v" id="vow-text"></span>
+        </div>
+
+        <button class="cta" id="home-write">✍️ Likho Aaj Ki Kahaani</button>
+        <div class="cta-hint" id="write-hint"></div>
+        <div class="bk-banner hidden" id="bk-banner"></div>
+
+        <div class="read-link-wrap">
+          <button class="read-link" id="home-read">puraane panne palto →</button>
+        </div>
+
+        <div class="toc-head">Anukramanika</div>
+        <ul class="toc" id="toc"></ul>
+        <div class="toc-empty hidden" id="toc-empty">Pehla adhyaya abhi likha jaana baaki hai.</div>
+      </div>
+    </section>
+
+    <!-- ============ WRITE ============ -->
+    <section id="view-write" class="hidden">
+      <div class="draft-banner hidden" id="draft-banner">
+        <span>Adhoora adhyaya wapas mila — jahaan chhoda tha, wahin se likho.</span>
+        <button id="draft-discard">✕ phenk do</button>
+      </div>
+
+      <div class="spread">
+        <div class="page-left">
+          <div class="page-heading">Aaj Ki Kahaani</div>
+          <input class="title-input" type="text" id="title" maxlength="80">
+          <textarea class="body-input" id="body" placeholder="Aaj kya hua, Parth?"></textarea>
+
+          <div class="attach-preview hidden" id="attach-preview">
+            <img id="attach-img" alt="Aaj ki tasveer">
+            <button class="attach-remove" id="attach-remove">✕ tasveer hatao</button>
+          </div>
+
+          <input type="file" id="attach-input" accept="image/*" class="hidden">
+          <button class="attach-plus" id="attach-btn" title="Tasveer jodo" aria-label="Tasveer jodo"></button>
+        </div>
+
+        <div class="page-right">
+          <div class="page-heading">Kahaani Jaari…</div>
+          <textarea class="body-input" id="body2" placeholder="…aur phir? Yahaan aage likho."></textarea>
+        </div>
+      </div>
+
+      <div class="manan-strip">
+        <button class="manan-toggle" id="manan-toggle">⚔️ Yudh Ki Jhalak +</button>
+
+        <div class="manan-panel hidden" id="manan-panel">
+          <div class="field">
+            <label for="lesson">Aaj Ki Seekh</label>
+            <input type="text" id="lesson" placeholder="Kya sikhaya aaj ke din ne?" maxlength="140">
+          </div>
+
+          <div class="field">
+            <label for="krodh">Bevajah Krodh</label>
+            <input type="text" id="krodh" placeholder="Aaj kahan bevajah gussa aaya — kis baat par, kis par?" maxlength="140">
+          </div>
+
+          <div class="field">
+            <label for="vow">Kal Ki Pratigya</label>
+            <input type="text" id="vow" placeholder="Ek chhota sa sankalp — a promise to tomorrow's you" maxlength="140">
+            <div class="yoddha-hint">Yeh Dharma Todo mein kal ke task ki tarah apne aap jud jaayegi.</div>
+          </div>
+
+          <div class="field">
+            <label for="aabhaar">Aaj Ka Aabhaar</label>
+            <input type="text" id="aabhaar" placeholder="Aaj kis cheez ka aabhaar, Yoddha?" maxlength="140">
+          </div>
+
+          <div class="field">
+            <label for="yoddha-select">Aaj Ka Yoddha</label>
+            <select id="yoddha-select" class="yoddha-select placeholder">
+              <option value="">— Aaj ka yoddha chuno —</option>
+            </select>
+            <div class="yoddha-hint" id="yoddha-hint">Whose spirit ruled today? Scroll and choose.</div>
+          </div>
+
+          <div class="field" style="display:none">
+            <label for="parva-select">Parva — Playlist</label>
+            <select id="parva-select" class="yoddha-select placeholder"></select>
+            <div class="tag-chips" id="parva-chips"></div>
+            <div class="yoddha-hint">Ek adhyaya kai parva mein ho sakta hai. Parva drawer mein milenge.</div>
+          </div>
+
+          <div class="field" style="display:none">
+            <label for="tag-input">Chinh — Tags</label>
+            <input type="text" id="tag-input" placeholder="Likho aur Enter dabao — exam, safar, Gita…" maxlength="30" autocomplete="off">
+            <div class="tag-chips" id="tag-chips"></div>
+            <div class="yoddha-hint">Jo likhoge woh chinh ban jaayega. Yoddha apne aap chinh ban jaata hai.</div>
+          </div>
+
+          <div class="field">
+            <label id="stars-label">Yudh Ke Taare</label>
+            <div class="stars" id="stars-row" aria-labelledby="stars-label">
+              <button type="button" class="star" data-n="1" aria-label="1 taara">★</button>
+              <button type="button" class="star" data-n="2" aria-label="2 taare">★</button>
+              <button type="button" class="star" data-n="3" aria-label="3 taare">★</button>
+              <button type="button" class="star" data-n="4" aria-label="4 taare">★</button>
+              <button type="button" class="star" data-n="5" aria-label="5 taare">★</button>
+            </div>
+            <div class="yoddha-hint" id="stars-hint">Aaj ka yudh kitne taare ka tha? 1 se 5 — wahi taara dobara dabao toh mit jaayega.</div>
+          </div>
+        </div>
+
+        <div class="save-wrap">
+          <button id="save">॥ Shubham ॥</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="view-settings" class="hidden">
+      <div class="inner-pad">
+        <div class="page-title">Naam / Mantra Badlo</div>
+        <div class="settings-wrap">
+          <div class="field">
+            <label for="settings-name">Naya Naam</label>
+            <input type="text" id="settings-name" placeholder="Aap Ka Naam, Yoddha" maxlength="30" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="settings-pin">Naya Gupt Mantra</label>
+            <input type="password" id="settings-pin" placeholder="Naya mantra likho" maxlength="20" autocomplete="new-password">
+          </div>
+          <div class="settings-note">Khaali chhod doge toh kitaab bina mantra ke khulegi.</div>
+
+          <div class="save-wrap">
+            <button id="settings-save">॥ Badlo ॥</button>
+          </div>
+          <div class="settings-msg" id="settings-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AANKDE (stats) ============ -->
+    <section id="view-stats" class="hidden">
+      <div class="inner-pad">
+        <div class="page-title">Aankde</div>
+        <div class="parva-count">Aapki tapasya ka hisaab</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-num" id="st-total">0</div><div class="stat-label">Adhyāyāḥ</div></div>
+          <div class="stat-card"><div class="stat-num" id="st-words">0</div><div class="stat-label">Shabd</div></div>
+          <div class="stat-card"><div class="stat-num" id="st-avg">0</div><div class="stat-label">Shabd / adhyaya</div></div>
+          <div class="stat-card"><div class="stat-num" id="st-streak">0</div><div class="stat-label">🔥 Tapasya, din</div></div>
+          <div class="stat-card"><div class="stat-num" id="st-best">0</div><div class="stat-label">Sabse lambi tapasya</div></div>
+          <div class="stat-card"><div class="stat-num" id="st-photos">0</div><div class="stat-label">Tasveerein</div></div>
+          <div class="stat-card"><div class="stat-num" id="st-aabhaar">0</div><div class="stat-label">Aabhaar</div></div>
+          <div class="stat-card"><div class="stat-num small" id="st-day">—</div><div class="stat-label">Sabse bhaari din</div></div>
+          <div class="stat-card"><div class="stat-num small" id="st-rating">—</div><div class="stat-label">Avg taare</div></div>
+          <div class="stat-card"><div class="stat-num small" id="st-tag">—</div><div class="stat-label">Sabse bada chinh</div></div>
+        </div>
+        <div class="stats-sub">Aapke Yoddha</div>
+        <div id="yoddha-bars"></div>
+        <div class="stats-sub">Saar — Recap</div>
+        <div class="fchips" id="rc-mode"></div>
+        <div class="cal-nav" style="margin-top:.8rem"><button id="rc-prev">‹</button><span id="rc-label"></span><button id="rc-next">›</button></div>
+        <div class="rc-strip" id="rc-strip"></div>
+        <div class="parva-count rc-line" id="rc-line"></div>
+        <div class="stats-grid" id="rc-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ PANCHANG (calendar) ============ -->
+    <section id="view-cal" class="hidden">
+      <div class="inner-pad">
+        <div class="page-title">Panchang</div>
+        <div class="parva-count">Jin din likha, un par ❧</div>
+        <div class="cal-nav">
+          <button id="cal-prev" title="Pichhla mahina">‹</button>
+          <span id="cal-label"></span>
+          <button id="cal-next" title="Agla mahina">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend"><span><i class="sw r1"></i>1</span><span><i class="sw r2"></i>2</span><span><i class="sw r3"></i>3</span><span><i class="sw r4"></i>4</span><span><i class="sw r5"></i>5 taare</span><span>Sunehra = bina taare</span></div>
+        <div class="cal-hint">❧ wale din par tap karo — us din ka adhyaya khulega.</div>
+      </div>
+    </section>
+
+    <!-- ============ READ ============ -->
+    <section id="view-read" class="hidden">
+      <div class="inner-pad">
+        <div class="page-title">Puraane Adhyaya</div>
+        <div class="parva-count" id="count"></div>
+        <button class="filter-chip hidden" id="read-filter"></button>
+        <div style="text-align:center;margin-bottom:.8rem"><button type="button" class="fchip" id="nav-vault">Gupt Lipi</button></div>
+        <div class="rd-tools">
+          <div class="sbar-row">
+            <div class="sbar">
+              <input type="text" id="rd-search" placeholder="Search / Dhundo…" autocomplete="off">
+              <button type="button" class="sicon" id="rd-go" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+            </div>
+            <button type="button" class="sicon fbtn" id="rd-filter-btn" title="Filter" aria-label="Filter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+          </div>
+          <div class="fpanel hidden" id="rd-panel">
+            <div class="fchips" id="rd-chips"></div>
+            <select id="rd-yoddha" class="yoddha-select" aria-label="Yoddha"></select>
+          </div>
+        </div>
+        <div id="entries" class="cards"></div>
+      </div>
+    </section>
+
+    <!-- ============ PARVA (playlist) ============ -->
+    <section id="view-parva" class="hidden">
+      <div class="inner-pad">
+        <div class="page-title" id="pv-title"></div>
+        <div class="parva-count" id="pv-count"></div>
+        <div class="pv-actions">
+          <button class="fchip" id="pv-add">＋ Adhyaya jodo</button>
+          <button class="fchip" id="pv-rename">✎ Naam badlo</button>
+          <button class="fchip" id="pv-del">🗑 Parva hatao</button>
+        </div>
+        <div class="pv-picker hidden" id="pv-picker"></div>
+        <div class="stats-grid" id="pv-summary"></div>
+        <div id="pv-entries" class="cards"></div>
+      </div>
+    </section>
+
+    <!-- ============ DHUNDH (tags) ============ -->
+    <section id="view-dhundh" class="hidden">
+      <div class="inner-pad">
+        <div class="page-title">Dhundh</div>
+        <div class="parva-count">Chinh se adhyaya dhoondo</div>
+
+        <div id="dhundh-list">
+          <input type="text" id="dhundh-search" class="dhundh-search" placeholder="Chinh dhoondo…" autocomplete="off">
+          <div class="dhundh-chips" id="dhundh-chips"></div>
+          <div class="empty hidden" id="dhundh-empty">Abhi koi chinh nahi hai — likhte waqt chinh jodo.</div>
+        </div>
+
+        <div id="dhundh-detail" class="hidden">
+          <button class="dhundh-back" id="dhundh-back">← sab chinh</button>
+          <div class="page-title" id="dhundh-tag-name"></div>
+          <div class="dhundh-stats" id="dhundh-stats"></div>
+          <div id="dhundh-entries"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>यत्र धर्मस्तत्र जयः — Where there is dharma, there is victory</footer>
+</div>
+<script>
+(function(){
+'use strict';
+const RLS=window.localStorage,ITER=200000,PFX='॥॥',JK='jaya-journal';
+const D=Array.from('कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहअआइईउऊऋएऐओऔ०१२३४५६७८९ािीुूेैोौॐ');
+const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const DM=new Map(D.map((c,i)=>[c,B[i]]));
+const toDev=s=>{let o='';for(const c of s.replace(/=+$/,''))o+=D[B.indexOf(c)];return o};
+const fromDev=s=>{let o='';for(const c of s)o+=DM.get(c)||'';return o+'='.repeat((4-o.length%4)%4)};
+const te=new TextEncoder(),td=new TextDecoder(),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64e=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+/* ---- recovery key: 32 random chars + 4-char checksum, so a typo is caught instantly ---- */
+const A32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const normRec=s=>String(s).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
+const a32=(bytes,n)=>{let bits='';bytes.forEach(x=>bits+=x.toString(2).padStart(8,'0'));let s='';for(let i=0;i<n*5;i+=5)s+=A32[parseInt(bits.substr(i,5),2)];return s};
+const chk=async d=>a32(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(d))),4);
+async function newRecKey(){const d=a32(rnd(20),32);return (d+await chk(d)).match(/.{4}/g).join('-')}
+async function recCheck(s){const n=normRec(s);if(n.length===32)return n;if(n.length!==36)throw new Error('len');const d=n.slice(0,32);if(await chk(d)!==n.slice(32))throw new Error('typo');return d}
+async function kdf(secret,salt,iter){const k=await crypto.subtle.importKey('raw',te.encode(secret),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(key,u8){const iv=rnd(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,u8)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
+async function open(key,b){const o=b64d(b);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.subarray(0,12)},key,o.subarray(12)))}
+async function setPass(rec,raw,p){const s=rnd(16);rec.salt=b64e(s);rec.wp=await seal(await kdf(p,s,rec.iter),raw)}
+async function setRec(rec,raw,rk){const s=rnd(16);rec.rsalt=b64e(s);rec.wr=await seal(await kdf(normRec(rk).slice(0,32),s,rec.iter),raw)}
+async function unwrap(rec,secret,w){const p=w==='p',sec=p?secret:await recCheck(secret);return open(await kdf(sec,b64d(p?rec.salt:rec.rsalt),rec.iter),p?rec.wp:rec.wr)}
+const impKey=(raw,use)=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,use);
+
+/* ---- the vault: only the OLD entries (jaya-journal) are sealed ----
+   locked  : app shows a "skeleton" of old entries (date, stars, yoddha, secret-script text)
+             and anything you write now waits in a plain inbox
+   unlocked: old entries are decrypted in memory; the inbox is merged in and sealed */
+let dek=null,dekRaw=null,on=!!RLS.getItem('akk-vault'),unlocked=false,timer,lockP=null;
+const cache=new Map();
+const jp=k=>{try{return JSON.parse(RLS.getItem(k))||[]}catch(_){return []}};
+const wc=s=>(s||'').trim().split(/\s+/).filter(Boolean).length;
+const glyph=s=>{let o='';for(const c of s)o+=/\s/.test(c)?c:D[Math.floor(Math.random()*64)];return o};
+const skeleton=arr=>arr.map(e=>({id:e.id,ts:e.ts,rating:e.rating||0,mood:e.mood||'',fav:!!e.fav,parvas:Array.isArray(e.parvas)?e.parvas:(e.parva?[e.parva]:[]),title:glyph((e.title||'').slice(0,60)),body:glyph((e.body||'').replace(/\s+/g,' ').trim().slice(0,170)),wc:wc(e.body),locked:true}));
+const encStr=async s=>PFX+toDev(await seal(dek,te.encode(s)));
+const decStr=async v=>td.decode(await open(dek,fromDev(v.slice(2))));
+function persist(){clearTimeout(timer);timer=setTimeout(flush,40)}
+async function flush(){
+  const v=cache.get(JK);if(v==null)return;
+  try{RLS.setItem(JK,await encStr(v));RLS.setItem('akk-skel',JSON.stringify(skeleton(JSON.parse(v))));if(unlocked)RLS.removeItem('akk-inbox')}
+  catch(e){
+    try{const a=JSON.parse(v);if(a[0]&&a[0].img){a[0].img='';cache.set(JK,JSON.stringify(a));persist();alert('Kitaab bhar gayi — nayi tasveer nahi jud paayi, shabd surakshit hain.');return}}catch(_){}
+    alert('Kitaab mein jagah nahi bachi — naya data surakshit nahi ho paaya. Puraane adhyaya / tasveerein mitao.');
+  }
+}
+const VS={
+  getItem(k){if(k!==JK||!on)return RLS.getItem(k);if(unlocked)return cache.has(JK)?cache.get(JK):null;const a=[...jp('akk-inbox'),...jp('akk-skel')];return a.length?JSON.stringify(a):null},
+  setItem(k,v){if(k!==JK||!on)return RLS.setItem(k,v);if(unlocked){cache.set(JK,String(v));persist()}else{let a=[];try{a=JSON.parse(v).filter(e=>!e.locked)}catch(_){}RLS.setItem('akk-inbox',JSON.stringify(a))}},
+  removeItem(k){if(k!==JK||!on)return RLS.removeItem(k);VS.setItem(k,'[]')},
+  key:i=>RLS.key(i),get length(){return RLS.length}
+};
+async function loadAll(){
+  const v=RLS.getItem(JK);let arr=[];if(v)arr=JSON.parse(v.startsWith(PFX)?await decStr(v):v);
+  const ib=jp('akk-inbox');cache.set(JK,JSON.stringify([...ib,...arr]));
+  if(ib.length||!RLS.getItem('akk-skel'))persist();
+}
+async function start(raw){dekRaw=raw;dek=await impKey(raw,['encrypt','decrypt']);on=true;unlocked=true;await loadAll()}
+
+const CSS='.vlt{position:fixed;inset:0;z-index:99999;background:radial-gradient(#4a1010,#1a0808);color:#f4e4c1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;padding:1rem;font-family:Georgia,serif;text-align:center;overflow:auto}.vlt h1{color:#c9a227;font-size:1.6rem;margin:0}.vlt input{width:min(320px,90%);padding:.6rem;border-radius:6px;border:1px solid #c9a227;background:rgba(244,228,193,.12);color:#f4e4c1;font-size:1rem;text-align:center}.vlt button{padding:.55rem 1.4rem;border-radius:6px;border:2px solid #c9a227;background:linear-gradient(135deg,#e08b2d,#7a1f1f);color:#f4e4c1;font-size:1rem;cursor:pointer}.vlt button.g{background:none}.vlt a{color:#c9a227;cursor:pointer;text-decoration:underline;font-size:.9rem}.vlt .va{max-width:min(520px,92%);max-height:7.5rem;overflow:hidden;opacity:.35;word-break:break-all;font-size:.85rem;line-height:1.3;color:#c9a227}.vlt .ve{color:#ff9a8a;min-height:1.2rem;font-size:.9rem}.vlt .rk{font-family:monospace;font-size:1.05rem;letter-spacing:1px;color:#c9a227;background:rgba(0,0,0,.35);padding:.7rem 1rem;border-radius:8px;user-select:all;word-break:break-all;line-height:1.7}.vlt small{opacity:.85;max-width:420px}.vlt .row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}';
+function ov(html){
+  if(!document.getElementById('vlt-css')){const s=document.createElement('style');s.id='vlt-css';s.textContent=CSS;document.head.appendChild(s)}
+  const d=document.createElement('div');d.className='vlt';d.innerHTML=html;document.body.appendChild(d);return d;
+}
+const q=(d,s)=>d.querySelector(s);
+
+function showLock(rec,cancel){return new Promise(res=>{
+  let art='';const v=RLS.getItem(JK);if(v&&v.startsWith(PFX))art=v.slice(2,500);if(!art)art=toDev(b64e(rnd(300)));
+  const d=ov('<h1>गुप्त लिपि</h1><div class="va"></div><small>'+(cancel?'Puraane adhyaya gupt lipi mein hain. Kholne ke liye passcode likho.':'Kitaab tala-band hai. Passcode likho.')+'</small><input type="password" placeholder="Passcode" id="vp"><div class="row"><button id="vg">Kholo</button>'+(cancel?'<button id="vx" class="g">Rehne do</button>':'')+'</div><div class="ve"></div><a id="vl">Passcode bhool gaye? Recovery key se kholo</a><div id="vr" class="row" style="display:none;flex-direction:column;align-items:center"><input id="vk" placeholder="Recovery key (XXXX-XXXX-…)"><input id="vn" type="password" placeholder="Naya passcode"><button id="vrg">Recovery se kholo</button></div>');
+  q(d,'.va').textContent=art;const err=m=>{q(d,'.ve').textContent=m};
+  const done=async raw=>{await start(raw);d.remove();res(true)};
+  if(cancel)q(d,'#vx').onclick=()=>{d.remove();res(false)};
+  q(d,'#vg').onclick=async()=>{err('');let raw;try{raw=await unwrap(rec,q(d,'#vp').value,'p')}catch(_){return err('Galat passcode.')}await done(raw)};
+  q(d,'#vp').onkeydown=e=>{if(e.key==='Enter')q(d,'#vg').click()};
+  q(d,'#vl').onclick=()=>{q(d,'#vr').style.display='flex'};
+  q(d,'#vrg').onclick=async()=>{err('');const np=q(d,'#vn').value;if(np.length<4)return err('Naya passcode kam se kam 4 akshar ka ho.');let raw;try{raw=await unwrap(rec,q(d,'#vk').value,'r')}catch(e){return err(e.message==='typo'?'Key mein koi akshar galat hai — dobara dekho.':'Recovery key galat hai.')}await setPass(rec,raw,np);RLS.setItem('akk-vault',JSON.stringify(rec));await done(raw)};
+  q(d,'#vp').focus();
+})}
+function unlockPrompt(){
+  if(!on||unlocked)return Promise.resolve(true);
+  if(!window.crypto||!crypto.subtle){alert('Is browser mein gupt lipi nahi khul sakti (Chrome / Edge mein file kholo).');return Promise.resolve(false)}
+  if(!lockP)lockP=showLock(JSON.parse(RLS.getItem('akk-vault')),true).finally(()=>{lockP=null});
+  return lockP;
+}
+function showRecovery(rk){return new Promise(res=>{
+  const d=ov('<h1>Recovery Key</h1><small>Yeh aapki kitaab ki duplicate chaabi hai. Passcode bhool gaye toh sirf yahi kitaab wapas dilaegi — aur yeh dobara nahi dikhegi. Ise surakshit jagah rakho (Google Drive, khud ko email, ya kaagaz par likh lo).</small><div class="rk"></div><div class="row"><button id="d1">Download karo</button><button id="d2">Copy karo</button></div><small>Save karne ke baad, key yahan dobara likho ya paste karo — taaki pata chale ki sahi save hui:</small><input id="ck" placeholder="Recovery key dobara likho" autocomplete="off"><div class="ve"></div><button id="ok" disabled style="opacity:.5">Aage badho</button>');
+  q(d,'.rk').textContent=rk;
+  q(d,'#d1').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['AAJ KI KAHAANI — RECOVERY KEY\n==============================\n\n'+rk+'\n\nIse kab use karna hai: jab aap apna passcode bhool jaayein.\nKaise: Gupt Lipi wali screen par "Passcode bhool gaye?" dabao, yeh key likho, aur naya passcode chuno.\n\n- Yeh key kisi ko mat do — jiske paas yeh hai woh aapki kitaab khol sakta hai.\n- Yeh key aur passcode dono kho jaayein toh kitaab koi nahi khol sakta.\n\nBanaya gaya: '+new Date().toLocaleString()+'\n'],{type:'text/plain'}));a.download='aaj-ki-kahaani-recovery-key.txt';document.body.appendChild(a);a.click();a.remove()};
+  q(d,'#d2').onclick=()=>{try{navigator.clipboard.writeText(rk)}catch(_){}};
+  q(d,'#ck').oninput=e=>{const ok=normRec(e.target.value)===normRec(rk);const b=q(d,'#ok');b.disabled=!ok;b.style.opacity=ok?1:.5;q(d,'.ve').textContent=ok?'Sahi hai ✓':''};
+  q(d,'#ok').onclick=()=>{d.remove();res()};
+})}
+function setup(){
+  if(!window.crypto||!crypto.subtle){alert('Is browser mein encryption nahi chal sakti (secure page chahiye — Chrome / Edge mein file kholo).');return Promise.resolve(false)}
+  return new Promise(res=>{
+    const d=ov('<h1>Gupt Lipi chalu karo</h1><small>Naya passcode chuno. Aapke puraane adhyaya Devanagari gupt lipi mein tala-band ho jaayenge. Naya likhna pehle jaisa rahega — passcode sirf puraane adhyaya kholne ke liye lagega.</small><input id="a" type="password" placeholder="Naya passcode (4+ akshar)"><input id="b" type="password" placeholder="Dobara likho"><div class="ve"></div><div class="row"><button id="go">Aage</button><button id="no" class="g">Rehne do</button></div>');
+    const err=m=>{q(d,'.ve').textContent=m};
+    q(d,'#no').onclick=()=>{d.remove();res(false)};
+    q(d,'#go').onclick=async()=>{
+      const a=q(d,'#a').value;if(a.length<4)return err('Kam se kam 4 akshar.');if(a!==q(d,'#b').value)return err('Dono passcode alag hain.');
+      const raw=rnd(32),rk=await newRecKey(),rec={v:1,iter:ITER};await setPass(rec,raw,a);await setRec(rec,raw,rk);d.remove();await showRecovery(rk);
+      cache.set(JK,RLS.getItem(JK)||'[]');
+      dekRaw=raw;dek=await impKey(raw,['encrypt','decrypt']);RLS.setItem('akk-vault',JSON.stringify(rec));on=true;unlocked=true;await flush();res(true);
+    };
+  });
+}
+async function manage(){
+  const d=ov('<h1>Gupt Lipi: chalu</h1><button id="m1">Passcode badlo</button><button id="m2">Naya recovery key banao</button><button id="m4">Recovery key jaanch lo</button><button id="m3" class="g">Gupt lipi band karo</button><a id="mc">wapas</a>');
+  const rec=()=>JSON.parse(RLS.getItem('akk-vault'));
+  q(d,'#mc').onclick=()=>d.remove();
+  q(d,'#m4').onclick=async()=>{const s=prompt('Apni recovery key likho — main check karunga ki sahi hai (kuch badlega nahi):');d.remove();if(!s)return;try{await unwrap(rec(),s,'r');alert('✓ Yeh recovery key bilkul sahi hai.')}catch(e){alert(e.message==='typo'?'Key mein koi akshar galat hai — dobara dhyaan se likho.':'Yeh key is kitaab ki nahi hai.')}};
+  q(d,'#m1').onclick=async()=>{const a=prompt('Naya passcode (kam se kam 4 akshar)');d.remove();if(a&&a.length>=4){const r=rec();await setPass(r,dekRaw,a);RLS.setItem('akk-vault',JSON.stringify(r));alert('Passcode badal gaya.')}};
+  q(d,'#m2').onclick=async()=>{const rk=await newRecKey(),r=rec();await setRec(r,dekRaw,rk);RLS.setItem('akk-vault',JSON.stringify(r));d.remove();await showRecovery(rk)};
+  q(d,'#m3').onclick=()=>{d.remove();if(!confirm('Gupt lipi band karein? Puraane adhyaya phir saaf (bina tale ke) save honge.'))return;RLS.setItem(JK,cache.get(JK)||'[]');['akk-skel','akk-inbox','akk-vault'].forEach(k=>RLS.removeItem(k));on=false;unlocked=false;cache.clear()};
+}
+async function pack(text){if(!on)return text;if(!dek)throw new Error('locked');return JSON.stringify({app:'aaj-ki-kahaani-enc',vault:JSON.parse(RLS.getItem('akk-vault')),blob:await encStr(text)},null,1)}
+async function unpack(p){
+  try{return await decStr(p.blob)}catch(_){}
+  const s=prompt('Yeh backup tala-band hai. Uska passcode ya recovery key likho:');if(!s)throw new Error('cancel');
+  let raw;try{raw=await unwrap(p.vault,s,'p')}catch(_){raw=await unwrap(p.vault,s,'r')}
+  return td.decode(await open(await impKey(raw,['decrypt']),fromDev(p.blob.slice(2))));
+}
+function lock(){
+  if(!on||!unlocked)return Promise.resolve();
+  clearTimeout(timer);unlocked=false;
+  try{RLS.setItem('akk-skel',JSON.stringify(skeleton(JSON.parse(cache.get(JK)||'[]'))))}catch(_){}
+  return flush().then(()=>{if(!unlocked){cache.clear();dek=null;dekRaw=null}});
+}
+function run(){const s=document.createElement('script');s.text=document.getElementById('app-src').textContent;document.body.appendChild(s)}
+async function boot(){
+  const r=RLS.getItem('akk-vault');
+  /* upgrade from the first version, which also sealed name / draft / parvas / todo: unlock once and restore them */
+  if(r&&((RLS.getItem('akk-user')||'').startsWith(PFX))){
+    if(!window.crypto||!crypto.subtle){alert('Is browser mein gupt lipi nahi khul sakti.');return}
+    await showLock(JSON.parse(r),false);
+    for(let i=0;i<RLS.length;i++){const k=RLS.key(i);if(k&&(k==='akk-user'||k==='akk-draft'||k==='akk-parvas'||k.indexOf('dharmaTodo::')===0)){const v=RLS.getItem(k);if(v&&v.startsWith(PFX)){try{RLS.setItem(k,await decStr(v))}catch(_){}}}}
+  }
+  run();
+}
+window.VS=VS;window.Vault={setup,manage,pack,unpack,unlockPrompt,lock,isOn:()=>on,isUnlocked:()=>!on||unlocked};
+if(D.length!==64)throw new Error('cipher alphabet');
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot):boot();
+})();
+</script>
+<script type="text/plain" id="app-src">
+  const STORE_KEY = 'jaya-journal';
+  const USER_KEY  = 'akk-user';
+  const DRAFT_KEY = 'akk-draft';
+  const NIGHT_KEY = 'akk-night';
+
+  const SHLOKAS = [
+    ['कर्मण्येवाधिकारस्ते मा फलेषु कदाचन', 'You have a right to your actions alone, never to their fruits. — Gita 2.47'],
+    ['योगः कर्मसु कौशलम्', 'Yoga is excellence in action. — Gita 2.50'],
+    ['उद्धरेदात्मनात्मानम्', 'Lift yourself by your own self. — Gita 6.5'],
+    ['समत्वं योग उच्यते', 'Equanimity is called yoga. — Gita 2.48'],
+    ['श्रद्धावान् लभते ज्ञानम्', 'The one with faith attains wisdom. — Gita 4.39']
+  ];
+
+  const CHAPTER_IDEAS = [
+    ['Vishram Parva — even warriors rest', 'Sunday: shastra down, snacks up', 'Aaj yudh nahi, sirf leela'],
+    ['Ek aur Monday, ek aur yudh', 'Shankhnaad ho gaya — the week begins', 'Monday: chakravyuh mein re-entry'],
+    ['Kurukshetra Day 2 — morale abhi zinda hai', 'Mangalvaar: full Bhima mode', 'Tuesday — arrows flying, chai strong'],
+    ['Beech ka din, beech ka chakravyuh', 'Wednesday: aadha yudh jeet liya', 'Madhya Parva — the middle chapter'],
+    ['Guruvaar — aaj Drona se kya seekha?', 'Thursday: jeet door se dikh rahi hai', 'Ek prahar aur, phir vishram'],
+    ['Shukravaar — shankh baja, weekend aaya', 'Friday: yudh viraam ki ghoshna', 'Antim prahar — the last push'],
+    ['Shanivaar — no yudh, only masti', 'Saturday: Ghatotkacha mode, full playful', 'Aaj ka din apna hai, Parth']
+  ];
+
+  const YODDHAS = [
+    ['🏹', 'Arjuna', 'focused & driven'],
+    ['🪈', 'Krishna', 'calm & wise'],
+    ['💪', 'Bhima', 'energetic & bold'],
+    ['👑', 'Yudhishthira', 'steady & dutiful'],
+    ['🔥', 'Draupadi', 'fierce & unbroken'],
+    ['🛡️', 'Bhishma', 'disciplined & resolute'],
+    ['📿', 'Vidura', 'thoughtful & honest'],
+    ['🌸', 'Nakula', 'graceful & easygoing'],
+    ['🔮', 'Sahadeva', 'quiet & observant'],
+    ['🙏', 'Kunti', 'patient & enduring'],
+    ['🎯', 'Eklavya', 'self-taught & determined'],
+    ['😄', 'Ghatotkacha', 'playful & larger than life'],
+    ['👁️', 'Sanjaya', 'just watching it all unfold'],
+    ['☀️', 'Karna', 'struggling but generous'],
+    ['🌪️', 'Duryodhana', 'frustrated'],
+    ['⚔️', 'Abhimanyu', 'in over my head'],
+    ['🎲', 'Shakuni', 'plotting something'],
+    ['💔', 'Ashwatthama', 'hurt & restless']
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  let selectedMood = '';
+  let attachedImg = '';
+  let opening = false;
+  let editingId = null;          // set while sudhaar (edit) mode is on
+  let skipDraftRestore = false;  // set when edit loads content, so the draft doesn't clobber it
+  let calMonth = new Date();     // month shown in panchang
+  let readFilter = null;         // Date or null — set when jumping from the calendar
+  let currentTags = [];          // chinh on the writing page right now
+  let selectedRating = 0;        // 0 = abhi koi taare nahi
+  let dhundhTag = null;          // dhundh mein khula hua chinh, null = chip list
+
+  function loadEntries() {
+    try { return JSON.parse(VS.getItem(STORE_KEY)) || []; }
+    catch { return []; }
+  }
+  function saveEntries(entries) {
+    try { VS.setItem(STORE_KEY, JSON.stringify(entries)); if (typeof queueBackup === 'function') queueBackup(); return true; }
+    catch { return false; }
+  }
+  function loadUser() {
+    try { return JSON.parse(VS.getItem(USER_KEY)); }
+    catch { return null; }
+  }
+  function saveUser(user) {
+    try { VS.setItem(USER_KEY, JSON.stringify(user)); }
+    catch {}
+  }
+
+  /* ---------- draft: auto-save while writing ---------- */
+  function loadDraft() {
+    try { return JSON.parse(VS.getItem(DRAFT_KEY)); }
+    catch { return null; }
+  }
+  function clearDraft() {
+    try { VS.removeItem(DRAFT_KEY); } catch {}
+  }
+  function draftIsEmpty(d) {
+    return !d || (!d.title && !d.body && !d.body2 && !d.lesson && !d.krodh && !d.vow && !d.aabhaar
+      && !d.mood && !d.img && !(d.tags && d.tags.length) && !d.rating && !(d.parvas && d.parvas.length));
+  }
+  function saveDraft() {
+    const d = {
+      title: $('title').value, body: $('body').value, body2: $('body2').value,
+      lesson: $('lesson').value, krodh: $('krodh').value, vow: $('vow').value, aabhaar: $('aabhaar').value,
+      mood: selectedMood, img: attachedImg,
+      tags: currentTags.slice(), rating: selectedRating, parvas: selectedParvas.slice(),
+      ts: new Date().toISOString()
+    };
+    if (draftIsEmpty(d)) { clearDraft(); return; }
+    try { VS.setItem(DRAFT_KEY, JSON.stringify(d)); }
+    catch {
+      try { VS.setItem(DRAFT_KEY, JSON.stringify({ ...d, img: '' })); } catch {}
+    }
+  }
+  let draftTimer = null;
+  function queueDraftSave() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraft, 600);
+  }
+  ['title', 'body', 'body2', 'lesson', 'krodh', 'vow', 'aabhaar'].forEach(id => {
+    $(id).addEventListener('input', queueDraftSave);
+  });
+
+  function maybeRestoreDraft() {
+    if (skipDraftRestore) { skipDraftRestore = false; return; }
+    const d = loadDraft();
+    if (draftIsEmpty(d)) return;
+    $('title').value = d.title || '';
+    $('body').value = d.body || '';
+    $('body2').value = d.body2 || '';
+    $('lesson').value = d.lesson || '';
+    $('krodh').value = d.krodh || '';
+    $('vow').value = d.vow || '';
+    $('aabhaar').value = d.aabhaar || '';
+    selectedMood = d.mood || '';
+    const sel = $('yoddha-select');
+    sel.value = selectedMood;
+    sel.classList.toggle('placeholder', !selectedMood);
+    currentTags = Array.isArray(d.tags) ? d.tags.slice() : [];
+    renderTagChips();
+    setParvas(d.parvas || (d.parva ? [d.parva] : []));
+    selectedRating = Math.min(5, Math.max(0, Math.round(d.rating || 0)));
+    renderStars();
+    if (d.img) {
+      attachedImg = d.img;
+      $('attach-img').src = attachedImg;
+      $('attach-preview').classList.remove('hidden');
+      $('attach-btn').classList.add('has-photo');
+    }
+    if (d.lesson || d.krodh || d.vow || d.aabhaar || d.mood || currentTags.length || selectedRating || selectedParvas.length) {
+      $('manan-toggle').textContent = '⚔️ Yudh Ki Jhalak + •';
+    }
+    $('draft-banner').classList.remove('hidden');
+  }
+
+  function resetWriteForm() {
+    ['title', 'body', 'body2', 'lesson', 'krodh', 'vow', 'aabhaar'].forEach(id => $(id).value = '');
+    clearYoddha();
+    clearAttachment();
+    currentTags = [];
+    renderTagChips();
+    selectedRating = 0;
+    renderStars();
+    setParvas([]);
+  }
+
+  function discardDraft() {
+    clearDraft();
+    resetWriteForm();
+    $('draft-banner').classList.add('hidden');
+  }
+  $('draft-discard').onclick = discardDraft;
+
+  /* ---------- nisha mode (night theme) ---------- */
+  function syncNightUI() {
+    const on = document.body.classList.contains('nisha');
+    $('nav-night').textContent = on ? '☀️ Din Mode' : '🌙 Nisha Mode';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', on ? '#0a0503' : '#4a1010');
+  }
+  function applyNight() {
+    let on = false;
+    try { on = VS.getItem(NIGHT_KEY) === '1'; } catch {}
+    document.body.classList.toggle('nisha', on);
+    syncNightUI();
+  }
+  $('nav-night').onclick = () => {
+    const on = document.body.classList.toggle('nisha');
+    try { VS.setItem(NIGHT_KEY, on ? '1' : '0'); } catch {}
+    syncNightUI();
+  };
+
+  /* ---------- drawer ---------- */
+  function openDrawer() {
+    if (typeof syncVaultBtn === 'function') syncVaultBtn();
+    renderDrawerParvas();
+    const user = loadUser();
+    $('drawer-name').textContent = user && user.name ? user.name : 'Parth';
+    $('drawer').classList.add('open');
+    $('overlay').classList.remove('hidden');
+  }
+  function closeDrawer() {
+    $('drawer').classList.remove('open');
+    $('overlay').classList.add('hidden');
+  }
+  $('menu-btn').onclick = openDrawer;
+  $('drawer-close').onclick = closeDrawer;
+  $('overlay').onclick = closeDrawer;
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    closeDrawer();
+    if (!$('view-write').classList.contains('hidden') && !$('manan-panel').classList.contains('hidden')) setManan(false);
+  });
+
+
+  /* ---------- views ---------- */
+  const VIEWS = ['view-home', 'view-write', 'view-settings', 'view-read', 'view-stats', 'view-cal', 'view-dhundh', 'view-parva'];
+  function showView(id) {
+    closeDrawer();
+    $('menu-btn').classList.toggle('hidden', id === 'view-write');
+    VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id));
+    if (id === 'view-home') { renderHome(); renderBkUI(); }
+    if (id === 'view-read') { refreshReadFilters(); renderEntries(); }
+    if (id === 'view-settings') renderSettings();
+    if (id === 'view-stats') { renderStats(); renderRecap(); }
+    if (id === 'view-cal') renderCal();
+    if (id === 'view-dhundh') renderDhundh();
+    if (id === 'view-parva') renderParva();
+    if (id === 'view-write') { if (!editingId) setManan(false); maybeRestoreDraft(); }
+    if ((id === 'view-read' || id === 'view-parva') && Vault.isOn() && !Vault.isUnlocked()) {
+      Vault.unlockPrompt().then(ok => { if (ok) afterUnlock(); });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetEditState() {
+    editingId = null;
+    $('save').textContent = '॥ Shubham ॥';
+  }
+
+  $('brand').onclick        = () => showView('view-home');
+  $('nav-write').onclick    = () => { resetEditState(); showView('view-write'); };
+  $('nav-read').onclick     = () => showView('view-read');
+  $('nav-cal').onclick      = () => showView('view-cal');
+  $('nav-stats').onclick    = () => showView('view-stats');
+  $('nav-settings').onclick = () => showView('view-settings');
+  $('home-write').onclick   = () => { resetEditState(); showView('view-write'); };
+  $('home-read').onclick    = () => showView('view-read');
+
+  /* Ctrl+S / Cmd+S saves from the writing page */
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+      if (!$('view-write').classList.contains('hidden')) {
+        e.preventDefault();
+        $('save').click();
+      }
+    }
+  });
+
+  /* ---------- cover: setup / login / close ---------- */
+  function showCover() {
+    closeDrawer();
+    $('book').classList.add('hidden');
+    $('book').classList.remove('open-anim');
+    $('view-cover').classList.remove('hidden', 'opening');
+    opening = false;
+
+    const user = loadUser();
+    const known = !!(user && user.name);
+
+    $('cover-setup').classList.toggle('hidden', known);
+    $('cover-login').classList.toggle('hidden', !known);
+    $('setup-error').textContent = '';
+    $('login-error').textContent = '';
+
+    if (known) {
+      $('login-name').textContent = user.name;
+      const locked = !!user.pin;
+      $('pin-wrap').classList.toggle('hidden', !locked);
+      $('login-label').textContent = `Gupt mantra bolo, ${user.name}`;
+      $('login-pin').value = '';
+      if (locked) setTimeout(() => $('login-pin').focus(), 120);
+    } else {
+      $('setup-name').value = '';
+      $('setup-pin').value = '';
+      setTimeout(() => $('setup-name').focus(), 120);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openBook() {
+    if (opening) return;
+    opening = true;
+
+    const cover = $('view-cover');
+    const book  = $('book');
+
+    cover.addEventListener('animationend', function onEnd(e) {
+      if (e.animationName !== 'cover-open') return;
+      cover.removeEventListener('animationend', onEnd);
+
+      cover.classList.add('hidden');
+      cover.classList.remove('opening');
+
+      book.classList.remove('hidden', 'open-anim');
+      void book.offsetWidth;
+      book.classList.add('open-anim');
+
+      showView('view-home');
+      opening = false;
+    });
+
+    cover.classList.add('opening');
+  }
+
+  $('setup-btn').onclick = () => {
+    const name = $('setup-name').value.trim();
+    if (!name) {
+      $('setup-error').textContent = 'Naam likhna zaroori hai, Yoddha.';
+      $('setup-name').focus();
+      return;
+    }
+    saveUser({ name, pin: $('setup-pin').value });
+    openBook();
+  };
+
+  $('open-btn').onclick = () => {
+    const user = loadUser() || {};
+    if (user.pin && $('login-pin').value !== user.pin) {
+      $('login-error').textContent = 'Galat mantra. Phir se koshish karo.';
+      $('login-pin').select();
+      return;
+    }
+    openBook();
+  };
+
+  $('nav-close').onclick = showCover;
+
+  ['setup-name', 'setup-pin'].forEach(id => {
+    $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('setup-btn').click(); });
+  });
+  $('login-pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('open-btn').click(); });
+
+  /* ---------- export / import: the book's backup ---------- */
+  function bookData() {
+    return {
+      app: 'aaj-ki-kahaani',
+      exported: new Date().toISOString(),
+      user: loadUser(),
+      parvas: storedParvas(),
+      entries: loadEntries()
+    };
+  }
+
+  async function exportBook() {
+    if (!(await Vault.unlockPrompt())) return;
+    const data = bookData();
+    try { VS.setItem('akk-lastexport', new Date().toISOString()); } catch {}
+    const blob = new Blob([await Vault.pack(JSON.stringify(data, null, 2))], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), {
+      href: url,
+      download: `aaj-ki-kahaani-${new Date().toISOString().slice(0, 10)}.json`
+    });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    closeDrawer();
+  }
+
+  function importBook(file) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        let parsed = JSON.parse(reader.result);
+        if (parsed && parsed.blob) parsed = JSON.parse(await Vault.unpack(parsed));
+        const incoming = Array.isArray(parsed.entries) ? parsed.entries : [];
+        if (!incoming.length && !parsed.user) throw new Error('empty');
+
+        const existing = loadEntries();
+        const have = new Set(existing.map(e => e.id));
+        const fresh = incoming.filter(e => e && e.id && e.ts && !have.has(e.id));
+        const merged = [...existing, ...fresh].sort((a, b) => new Date(b.ts) - new Date(a.ts));
+
+        if (!saveEntries(merged)) {
+          alert('Kitaab mein jagah nahi bachi, Yoddha. Kuch puraane adhyaya mitao, phir dobara try karo.');
+          return;
+        }
+
+        if (Array.isArray(parsed.parvas)) saveParvaNames([...new Set([...storedParvas(), ...parsed.parvas])]);
+        const current = loadUser();
+        if (!(current && current.name) && parsed.user && parsed.user.name) {
+          saveUser(parsed.user);
+        }
+
+        alert(fresh.length
+          ? `${fresh.length} naye adhyaya jud gaye.`
+          : 'Yeh sab adhyaya pehle se kitaab mein hain.');
+        showView('view-read');
+      } catch {
+        alert('Yeh file is kitaab ki nahi lagti.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  $('nav-export').onclick = exportBook;
+  $('nav-import').onclick = () => $('import-input').click();
+  $('import-input').onchange = (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (file) importBook(file);
+  };
+
+  /* ---------- auto backup: ek file jo har save par apne aap bharti hai ---------- */
+  const BK_LAST = 'akk-lastbackup';
+  var bkHandle = null, bkTimer = null, bkNeedsPerm = false;
+  const canFS = typeof window.showSaveFilePicker === 'function';
+
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('akk-db', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function idbGet(k) {
+    try { const d = await idb(); return await new Promise(res => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; }
+  }
+  async function idbSet(k, v) {
+    try { const d = await idb(); await new Promise(res => { const t = d.transaction('kv', 'readwrite'); v === null ? t.objectStore('kv').delete(k) : t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => res(); }); } catch {}
+  }
+
+  async function bkWrite() {
+    if (!bkHandle) return false;
+    if (!Vault.isUnlocked()) return false;
+    try {
+      if (await bkHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') { bkNeedsPerm = true; renderBkUI(); return false; }
+      const w = await bkHandle.createWritable();
+      await w.write(await Vault.pack(JSON.stringify(bookData(), null, 2)));
+      await w.close();
+      try { VS.setItem(BK_LAST, new Date().toISOString()); } catch {}
+      bkNeedsPerm = false; renderBkUI();
+      return true;
+    } catch { bkNeedsPerm = true; renderBkUI(); return false; }
+  }
+  function queueBackup() {
+    if (!bkHandle) return;
+    clearTimeout(bkTimer);
+    bkTimer = setTimeout(bkWrite, 2500);
+  }
+  async function bkChoose() {
+    if (!canFS) { alert('Auto backup abhi sirf computer ke Chrome / Edge mein chalta hai. Phone par Kitaab Bachao se backup lo — main har hafte yaad dilaunga.'); return; }
+    alert('Tip: backup file ko Google Drive / OneDrive / Dropbox ke folder mein save karo — tab yeh apne aap cloud mein bhi pahunchega.');
+    try {
+      bkHandle = await window.showSaveFilePicker({ suggestedName: 'aaj-ki-kahaani-backup.json', types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
+      await idbSet('bk', bkHandle);
+      await bkWrite();
+    } catch (e) {
+      if (!e || e.name !== 'AbortError') alert('Auto backup chalu nahi ho paaya. Kitaab Bachao use karo.');
+    }
+  }
+  async function bkReconnect() {
+    try { if (await bkHandle.requestPermission({ mode: 'readwrite' }) === 'granted') await bkWrite(); } catch {}
+  }
+  async function bkOff() {
+    if (!confirm('Auto backup band karein? (Purani backup file wahin rahegi.)')) return;
+    bkHandle = null; bkNeedsPerm = false;
+    await idbSet('bk', null);
+    renderBkUI();
+  }
+  async function bkInit() {
+    const h = await idbGet('bk');
+    if (h) {
+      bkHandle = h;
+      try { if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') await bkWrite(); else bkNeedsPerm = true; } catch { bkNeedsPerm = true; }
+    }
+    renderBkUI();
+  }
+
+  function renderBkUI() {
+    const last = ['akk-lastexport', BK_LAST].map(k => { try { return new Date(VS.getItem(k)).getTime() || 0; } catch { return 0; } }).reduce((a, b) => Math.max(a, b), 0);
+    const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
+
+    const nb = $('nav-backup');
+    if (bkHandle && !bkNeedsPerm) {
+      nb.textContent = '☁️ Auto Backup: chalu' + (last ? ' (' + new Date(last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')' : '');
+      nb.onclick = bkOff;
+    } else if (bkHandle) {
+      nb.textContent = '☁️ Auto Backup: phir jodo';
+      nb.onclick = () => { closeDrawer(); bkReconnect(); };
+    } else {
+      nb.textContent = '☁️ Auto Backup chalu karo';
+      nb.onclick = () => { closeDrawer(); bkChoose(); };
+    }
+
+    const bn = $('bk-banner');
+    bn.innerHTML = '';
+    const mk = (t, f) => { const b = document.createElement('button'); b.className = 'fchip'; b.textContent = t; b.onclick = f; bn.appendChild(b); };
+    let msg = '';
+    if (bkHandle && bkNeedsPerm) {
+      msg = 'Auto backup ruka hua hai — ek tap se phir jodo.';
+      bn.prepend(msg); mk('Phir jodo', bkReconnect);
+    } else if (!bkHandle && loadEntries().length && (days === null || days >= 7)) {
+      msg = days === null ? 'Kitaab ka abhi tak backup nahi liya.' : `Kitaab ko bachaye ${days} din ho gaye.`;
+      bn.prepend(msg); mk('Kitaab Bachao', exportBook);
+      if (canFS) mk('Auto backup chalu karo', bkChoose);
+    }
+    bn.classList.toggle('hidden', !msg);
+  }
+  function syncVaultBtn() { $('nav-vault').textContent = Vault.isOn() ? 'Gupt Lipi: chalu' : 'Gupt Lipi chalu karo'; }
+  $('nav-vault').onclick = async () => { closeDrawer(); if (Vault.isOn()) { if (await Vault.unlockPrompt()) { afterUnlock(); Vault.manage(); } } else await Vault.setup(); syncVaultBtn(); };
+  syncVaultBtn();
+  bkInit();
+
+  /* ---------- pratigya <-> Dharma Todo (same browser storage) ---------- */
+  const TODO_P = 'dharmaTodo::day:';
+  const pad2 = n => String(n).padStart(2, '0');
+  function istStr(d) {
+    const i = new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 330 * 60000);
+    return i.getFullYear() + '-' + pad2(i.getMonth() + 1) + '-' + pad2(i.getDate());
+  }
+  function shiftISO(str, n) {
+    const [y, m, d] = str.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + n);
+    return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+  }
+  function todoDates(from) {
+    const out = [];
+    for (let i = 0; i < VS.length; i++) {
+      const k = VS.key(i);
+      if (k && k.indexOf(TODO_P) === 0 && k.slice(TODO_P.length) >= from) out.push(k.slice(TODO_P.length));
+    }
+    return out;
+  }
+  function todoRead(date) { try { return JSON.parse(VS.getItem(TODO_P + date)) || { tasks: [] }; } catch { return { tasks: [] }; } }
+  function todoWrite(date, obj) { VS.setItem(TODO_P + date, JSON.stringify(obj)); }
+  const vowId = e => 'vow-' + e.id;
+
+  function removeVowTasks(e) {
+    const tid = vowId(e);
+    todoDates(e.vowDate || istStr(new Date(e.ts))).forEach(d => {
+      const day = todoRead(d);
+      const keep = day.tasks.filter(t => !(t.id === tid && !t.done));
+      if (keep.length !== day.tasks.length) { day.tasks = keep; todoWrite(d, day); }
+    });
+  }
+  function syncVowFor(id) {
+    try {
+      const es = loadEntries();
+      const e = es.find(x => x.id === id);
+      if (!e) return;
+      const tid = vowId(e);
+      if (e.vow) {
+        let found = false;
+        todoDates(e.vowDate || istStr(new Date(e.ts))).forEach(d => {
+          const day = todoRead(d);
+          let ch = false;
+          day.tasks.forEach(t => { if (t.id === tid) { found = true; if (!t.done && t.name !== e.vow) { t.name = e.vow; ch = true; } } });
+          if (ch) todoWrite(d, day);
+        });
+        if (!found && !e.vowDate) {
+          const target = [shiftISO(istStr(new Date(e.ts)), 1), istStr(new Date())].sort().pop();
+          const day = todoRead(target);
+          day.tasks.unshift({ id: tid, name: e.vow, done: false, fav: false, period: null, createdDate: target });
+          todoWrite(target, day);
+          e.vowDate = target;
+          saveEntries(es);
+        }
+      } else if (e.vowDate) {
+        removeVowTasks(e);
+        delete e.vowDate;
+        saveEntries(es);
+      }
+    } catch {}
+  }
+  /* 'done' | 'pending' | null — what became of this pratigya in the todo app */
+  function vowStatus(e) {
+    if (!e.vowDate) return null;
+    try {
+      let found = false, done = false;
+      todoDates(e.vowDate).forEach(d => todoRead(d).tasks.forEach(t => { if (t.id === vowId(e)) { found = true; if (t.done) done = true; } }));
+      return done ? 'done' : (found ? 'pending' : null);
+    } catch { return null; }
+  }
+  const VOW_TXT = { done: ' — ✓ nibhayi', pending: ' — todo mein baaki' };
+
+  /* ---------- settings: change naam / mantra ---------- */
+  function renderSettings() {
+    const user = loadUser() || {};
+    $('settings-name').value = user.name || '';
+    $('settings-pin').value = '';
+    $('settings-pin').placeholder = user.pin
+      ? 'Naya mantra likho (khaali = mantra hatao)'
+      : 'Naya mantra likho';
+    $('settings-msg').textContent = '';
+  }
+
+  $('settings-save').onclick = () => {
+    const name = $('settings-name').value.trim();
+    if (!name) {
+      $('settings-msg').textContent = 'Naam khaali nahi ho sakta, Yoddha.';
+      $('settings-name').focus();
+      return;
+    }
+    saveUser({ name, pin: $('settings-pin').value });
+    $('settings-msg').textContent = '॥ Badlaav safal ॥ Naya naam: ' + name;
+    setTimeout(() => showView('view-home'), 900);
+  };
+
+  ['settings-name', 'settings-pin'].forEach(id => {
+    $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('settings-save').click(); });
+  });
+
+  /* ---------- attach: + → photo into the adhyaya ---------- */
+  $('attach-btn').onclick = () => $('attach-input').click();
+
+  $('attach-input').onchange = (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Sirf tasveerein jud sakti hain is kitaab mein, Yoddha.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => alert('Yeh tasveer padh nahi paaye — JPG ya PNG try karo.');
+      img.onload = () => {
+        const MAX = 1200;
+        const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width  = Math.round(img.width  * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#f4e4c1';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        attachedImg = canvas.toDataURL('image/jpeg', 0.8);
+        $('attach-img').src = attachedImg;
+        $('attach-preview').classList.remove('hidden');
+        $('attach-btn').classList.add('has-photo');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  function clearAttachment() {
+    attachedImg = '';
+    $('attach-img').src = '';
+    $('attach-preview').classList.add('hidden');
+    $('attach-btn').classList.remove('has-photo');
+  }
+  $('attach-remove').onclick = clearAttachment;
+
+  /* ---------- yudh ki jhalak toggle ---------- */
+  function setManan(open) {
+    $('manan-panel').classList.toggle('hidden', !open);
+    $('manan-toggle').textContent = open ? '⚔️ Yudh Ki Jhalak −' : '⚔️ Yudh Ki Jhalak +';
+  }
+  $('manan-toggle').onclick = () => setManan($('manan-panel').classList.contains('hidden'));
+
+  /* ---------- yoddha dropdown: one wheel, all the warriors ---------- */
+  function buildYoddhaSelect() {
+    const select = $('yoddha-select');
+    for (const [emoji, name, desc] of YODDHAS) {
+      /* "focused & driven" → "focused"; "just watching it all unfold" stays whole */
+      const value = `${emoji} ${name} — ${desc.split(/ & | but /)[0]}`;
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = `${emoji} ${name} — ${desc}`;
+      select.appendChild(opt);
+    }
+    select.onchange = () => {
+      selectedMood = select.value;
+      select.classList.toggle('placeholder', !select.value);
+    };
+  }
+
+  function clearYoddha() {
+    selectedMood = '';
+    const select = $('yoddha-select');
+    select.value = '';
+    select.classList.add('placeholder');
+  }
+
+  /* ---------- chinh (tags): likho, Enter, chip ban jaata hai ---------- */
+  function normalizeTag(s) { return (s || '').trim().replace(/\s+/g, ' '); }
+
+  function yoddhaNameFromMood(mood) {
+    if (!mood) return '';
+    return mood.split(' — ')[0].split(' ').slice(1).join(' ').trim();
+  }
+
+  /* ek adhyaya ke saare chinh — likhe hue + yoddha jo apne aap chinh hai */
+  function getTags(entry) {
+    const tags = (entry.tags || []).map(normalizeTag).filter(Boolean);
+    const yn = yoddhaNameFromMood(entry.mood);
+    if (yn && !tags.some(t => t.toLowerCase() === yn.toLowerCase())) tags.push(yn);
+    return tags;
+  }
+
+  function renderTagChips() {
+    const wrap = $('tag-chips');
+    wrap.innerHTML = '';
+    currentTags.forEach((tag, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'tag-chip';
+      chip.textContent = tag;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'x';
+      x.textContent = '✕';
+      x.title = 'Chinh hatao';
+      x.onclick = () => { currentTags.splice(i, 1); renderTagChips(); queueDraftSave(); };
+      chip.appendChild(x);
+      wrap.appendChild(chip);
+    });
+  }
+
+  function addTag(raw) {
+    const tag = normalizeTag(raw);
+    if (!tag) return;
+    if (!currentTags.some(t => t.toLowerCase() === tag.toLowerCase())) {
+      currentTags.push(tag);
+      renderTagChips();
+      queueDraftSave();
+    }
+  }
+
+  $('tag-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addTag(e.target.value);
+      e.target.value = '';
+    }
+  });
+  $('tag-input').addEventListener('blur', e => { addTag(e.target.value); e.target.value = ''; });
+
+  /* ---------- parva: playlist of adhyaya ---------- */
+  const PARVA_KEY = 'akk-parvas';
+  let selectedParvas = [];
+  let curParva = null;
+  const entryParvas = e => Array.isArray(e.parvas) ? e.parvas : (e.parva ? [e.parva] : []);
+  function storedParvas() { try { return JSON.parse(VS.getItem(PARVA_KEY)) || []; } catch { return []; } }
+  function saveParvaNames(a) { try { VS.setItem(PARVA_KEY, JSON.stringify(a)); } catch {} }
+  function loadParvas() {
+    const seen = new Map();
+    [...storedParvas(), ...loadEntries().flatMap(entryParvas), ...selectedParvas].forEach(n => {
+      n = normalizeTag(n);
+      if (n && !seen.has(n.toLowerCase())) seen.set(n.toLowerCase(), n);
+    });
+    return [...seen.values()].sort((a, b) => a.localeCompare(b));
+  }
+  function addParva(name) {
+    name = normalizeTag(name);
+    if (!name) return '';
+    const ex = loadParvas().find(p => p.toLowerCase() === name.toLowerCase());
+    if (ex) return ex;
+    saveParvaNames([...storedParvas(), name]);
+    return name;
+  }
+  function renderParvaChips() {
+    const wrap = $('parva-chips');
+    wrap.innerHTML = '';
+    selectedParvas.forEach((p, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'tag-chip';
+      chip.textContent = '🚩 ' + p;
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'x'; x.textContent = '✕';
+      x.onclick = () => { selectedParvas.splice(i, 1); setParvas(selectedParvas); queueDraftSave(); };
+      chip.appendChild(x);
+      wrap.appendChild(chip);
+    });
+  }
+  function setParvas(arr) {
+    selectedParvas = (arr || []).slice();
+    renderParvaChips();
+    const sel = $('parva-select');
+    sel.innerHTML = '';
+    sel.add(new Option('— Parva mein jodo —', ''));
+    loadParvas().filter(p => !selectedParvas.includes(p)).forEach(p => sel.add(new Option('🚩 ' + p, p)));
+    sel.add(new Option('＋ Naya parva shuru karo…', '__new'));
+    sel.value = '';
+    sel.classList.add('placeholder');
+  }
+  $('parva-select').onchange = (e) => {
+    let v = e.target.value;
+    if (v === '__new') v = addParva(prompt('Naye parva ka naam (jaise: Exams, Safar, Shaadi)') || '');
+    if (v && !selectedParvas.includes(v)) selectedParvas.push(v);
+    setParvas(selectedParvas);
+    queueDraftSave();
+  };
+  setParvas([]);
+
+  function renderDrawerParvas() {
+    const box = $('drawer-parvas');
+    box.innerHTML = '';
+    const es = loadEntries();
+    loadParvas().forEach(p => {
+      const b = document.createElement('button');
+      b.textContent = `🚩 ${p} (${es.filter(e => entryParvas(e).includes(p)).length})`;
+      b.onclick = () => { curParva = p; $('pv-picker').classList.add('hidden'); showView('view-parva'); };
+      box.appendChild(b);
+    });
+    const nb = document.createElement('button');
+    nb.textContent = '＋ Naya Parva';
+    nb.onclick = () => {
+      const n = addParva(prompt('Naye parva ka naam (jaise: Exams, Safar, Shaadi)') || '');
+      if (n) { curParva = n; $('pv-picker').classList.remove('hidden'); showView('view-parva'); }
+    };
+    box.appendChild(nb);
+  }
+
+  function statTile(label, value, small) {
+    const c = document.createElement('div');
+    c.className = 'stat-card';
+    const n = document.createElement('div');
+    n.className = 'stat-num' + (small ? ' small' : '');
+    n.textContent = value;
+    const l = document.createElement('div');
+    l.className = 'stat-label';
+    l.textContent = label;
+    c.append(n, l);
+    return c;
+  }
+  const shortDay = e => new Date(e.ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const dayLabel = e => (e.title || 'Untitled') + ' · ' + shortDay(e);
+  function summarize(list) {
+    const rated = list.filter(e => _r(e));
+    const yc = {};
+    list.forEach(e => { const y = yoddhaNameFromMood(e.mood); if (y) yc[y] = (yc[y] || 0) + 1; });
+    return {
+      n: list.length,
+      days: new Set(list.map(e => new Date(e.ts).toDateString())).size,
+      words: list.reduce((t, e) => t + _w(e), 0),
+      avg: rated.length ? rated.reduce((t, e) => t + _r(e), 0) / rated.length : null,
+      topY: Object.entries(yc).sort((a, b) => b[1] - a[1])[0] || null,
+      best: rated.slice().sort((a, b) => _r(b) - _r(a) || _w(b) - _w(a))[0] || null,
+      worst: rated.length > 1 ? rated.slice().sort((a, b) => _r(a) - _r(b) || _w(b) - _w(a))[0] : null,
+      favs: list.filter(e => e.fav).length
+    };
+  }
+  function fillTiles(box, sm) {
+    box.innerHTML = '';
+    if (!sm.n) return;
+    box.append(
+      statTile('Adhyaya', sm.n),
+      statTile('Din likha', sm.days),
+      statTile('Shabd', sm.words),
+      statTile('Avg taare', sm.avg === null ? '—' : sm.avg.toFixed(1) + ' ★', true),
+      statTile('Sabse accha din', sm.best ? dayLabel(sm.best) : '—', true),
+      statTile('Sabse mushkil din', sm.worst ? dayLabel(sm.worst) : '—', true),
+      statTile('Sabse zyada yoddha', sm.topY ? `${sm.topY[0]} (${sm.topY[1]})` : '—', true),
+      statTile('Favourites', sm.favs)
+    );
+  }
+
+  /* ---------- recap: hafta / mahina ---------- */
+  const rec = { mode: 'week', off: 0 };
+  function recRange(off) {
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    if (rec.mode === 'week') {
+      const start = new Date(t); start.setDate(t.getDate() - ((t.getDay() + 6) % 7) + off * 7);
+      const end = new Date(start); end.setDate(start.getDate() + 7);
+      return { start, end };
+    }
+    return { start: new Date(t.getFullYear(), t.getMonth() + off, 1), end: new Date(t.getFullYear(), t.getMonth() + off + 1, 1) };
+  }
+  function renderRecap() {
+    const md = $('rc-mode');
+    md.innerHTML = '';
+    [['week', 'Hafta'], ['month', 'Mahina']].forEach(([k, l]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fchip' + (rec.mode === k ? ' on' : '');
+      b.textContent = l;
+      b.onclick = () => { rec.mode = k; rec.off = 0; renderRecap(); };
+      md.appendChild(b);
+    });
+    $('rc-next').disabled = rec.off >= 0;
+
+    const all = loadEntries();
+    const inR = r => all.filter(e => { const t = _t(e); return t >= r.start.getTime() && t < r.end.getTime(); });
+    const r = recRange(rec.off), list = inR(r), prev = summarize(inR(recRange(rec.off - 1))), sm = summarize(list);
+    const fmt = d => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const last = new Date(r.end); last.setDate(last.getDate() - 1);
+    $('rc-label').textContent = rec.mode === 'week' ? `${fmt(r.start)} – ${fmt(last)}` : r.start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+    const strip = $('rc-strip');
+    strip.innerHTML = '';
+    for (let d = new Date(r.start); d < r.end; d.setDate(d.getDate() + 1)) {
+      const k = d.toDateString();
+      const dayE = list.filter(e => new Date(e.ts).toDateString() === k && _r(e));
+      const box = document.createElement('div');
+      box.className = 'rc-day';
+      if (dayE.length) box.classList.add('rc', 'r' + Math.min(5, Math.max(1, Math.round(dayE.reduce((t, e) => t + _r(e), 0) / dayE.length))));
+      box.innerHTML = rec.mode === 'week' ? '<span><small></small><b></b></span>' : '<b></b>';
+      if (rec.mode === 'week') box.querySelector('small').textContent = d.toLocaleDateString(undefined, { weekday: 'short' });
+      box.querySelector('b').textContent = d.getDate();
+      strip.appendChild(box);
+    }
+
+    let line = 'Is avadhi mein koi adhyaya nahi likha gaya.';
+    if (sm.n) {
+      line = `${sm.n} adhyaya, ${sm.days} din likha` +
+        (sm.topY ? `; sabse zyada ${sm.topY[0]} (${sm.topY[1]} baar)` : '') +
+        (sm.avg !== null ? `; average ${sm.avg.toFixed(1)} taare` : '');
+      if (sm.avg !== null && prev.avg !== null) {
+        const df = sm.avg - prev.avg;
+        line += ` — pichhli avadhi se ${df >= 0 ? '+' : ''}${df.toFixed(1)}`;
+      }
+      line += '.';
+    }
+    $('rc-line').textContent = line;
+    fillTiles($('rc-grid'), sm);
+  }
+  $('rc-prev').onclick = () => { rec.off--; renderRecap(); };
+  $('rc-next').onclick = () => { if (rec.off < 0) { rec.off++; renderRecap(); } };
+
+  function renderParvaEntries() {
+    const list = loadEntries().filter(e => entryParvas(e).includes(curParva)).sort(SORTS.old);
+    $('pv-count').textContent = list.length + ' adhyaya is parva mein';
+    fillTiles($('pv-summary'), summarize(list));
+    const box = $('pv-entries');
+    box.innerHTML = list.length ? '' : '<div class="empty">Yeh parva abhi khaali hai — "＋ Adhyaya jodo" dabao.</div>';
+    list.forEach(e => box.appendChild(buildCompactCard(e)));
+  }
+  function renderParva() {
+    if (!curParva) return;
+    $('pv-title').textContent = '🚩 ' + curParva;
+    const pk = $('pv-picker');
+    pk.innerHTML = '';
+    loadEntries().forEach(e => {
+      const row = document.createElement('label');
+      row.className = 'pk-row';
+      const c = document.createElement('input');
+      c.type = 'checkbox';
+      c.checked = entryParvas(e).includes(curParva);
+      c.onchange = () => {
+        const es = loadEntries();
+        const x = es.find(z => z.id === e.id);
+        if (!x) return;
+        const ps = entryParvas(x).filter(p => p !== curParva);
+        x.parvas = c.checked ? [...ps, curParva] : ps;
+        delete x.parva;
+        saveEntries(es);
+        renderParvaEntries();
+      };
+      const t = document.createElement('span');
+      t.textContent = new Date(e.ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' — ' +
+        (e.title || (e.body || '').slice(0, 40) || 'Untitled');
+      row.append(c, t);
+      pk.appendChild(row);
+    });
+    renderParvaEntries();
+  }
+  $('pv-add').onclick = () => $('pv-picker').classList.toggle('hidden');
+  $('pv-rename').onclick = () => {
+    const nn = normalizeTag(prompt('Parva ka naya naam', curParva) || '');
+    if (!nn || nn === curParva) return;
+    if (loadParvas().some(p => p !== curParva && p.toLowerCase() === nn.toLowerCase())) { alert('Is naam ka parva pehle se hai.'); return; }
+    saveParvaNames([...storedParvas().filter(p => p !== curParva), nn]);
+    const es = loadEntries();
+    es.forEach(e => { if (entryParvas(e).includes(curParva)) { e.parvas = entryParvas(e).map(p => p === curParva ? nn : p); delete e.parva; } });
+    saveEntries(es);
+    curParva = nn;
+    renderParva();
+  };
+  $('pv-del').onclick = () => {
+    if (!confirm('Yeh parva mit jaayega (adhyaya surakshit rahenge). Pakka?')) return;
+    saveParvaNames(storedParvas().filter(p => p !== curParva));
+    const es = loadEntries();
+    es.forEach(e => { if (entryParvas(e).includes(curParva)) { e.parvas = entryParvas(e).filter(p => p !== curParva); delete e.parva; } });
+    saveEntries(es);
+    curParva = null;
+    showView('view-home');
+  };
+
+  /* ---------- yudh ke taare: 1 se 5, sirf poore number ---------- */
+  function renderStars() {
+    document.querySelectorAll('#stars-row .star').forEach(s => {
+      s.classList.toggle('on', Number(s.dataset.n) <= selectedRating);
+    });
+    const words = ['', 'yudh bhaari tha', 'thoda kamzor din', 'theek-thaak yudh', 'accha yudh', 'shaandaar yudh!'];
+    $('stars-hint').textContent = selectedRating
+      ? `${selectedRating}/5 — ${words[selectedRating]}`
+      : 'Aaj ka yudh kitne taare ka tha? 1 se 5 — wahi taara dobara dabao toh mit jaayega.';
+  }
+  function setRating(n) {
+    selectedRating = (selectedRating === n) ? 0 : n;   // same star again = clear
+    renderStars();
+    queueDraftSave();
+  }
+  document.querySelectorAll('#stars-row .star').forEach(s => {
+    s.onclick = () => setRating(Number(s.dataset.n));
+  });
+
+  /* ---------- tapasya: current & longest writing streaks ---------- */
+  function computeStreaks() {
+    const entries = loadEntries();
+    if (!entries.length) return { current: 0, best: 0 };
+
+    const days = [...new Set(entries.map(e => new Date(e.ts).toDateString()))]
+      .map(s => new Date(s))
+      .sort((a, b) => a - b);
+
+    let best = 1, run = 1;
+    for (let i = 1; i < days.length; i++) {
+      const prev = new Date(days[i - 1]);
+      prev.setDate(prev.getDate() + 1);
+      run = (prev.toDateString() === days[i].toDateString()) ? run + 1 : 1;
+      if (run > best) best = run;
+    }
+
+    const has = new Set(days.map(d => d.toDateString()));
+    let current = 0;
+    const cursor = new Date();
+    if (!has.has(cursor.toDateString())) cursor.setDate(cursor.getDate() - 1);  // aaj abhi khaali hai — kal se ginti chal sakti hai
+    while (has.has(cursor.toDateString())) {
+      current++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return { current, best };
+  }
+  /* ---------- home ---------- */
+  function renderHome() {
+    const user = loadUser();
+    const entries = loadEntries();
+    const now = new Date();
+    const hour = now.getHours();
+    const name = user && user.name ? user.name : 'Parth';
+
+    const daypart = hour < 5 ? 'Brahma muhurta mein bhi jaag rahe ho' :
+                    hour < 12 ? 'Suprabhat' :
+                    hour < 17 ? 'Namaste' :
+                    'Shubh sandhya';
+    $('greet').textContent = `${daypart}, ${name}`;
+
+    $('today-date').textContent = now.toLocaleDateString(undefined, {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    const streaks = computeStreaks();
+    $('home-streak').textContent = streaks.current > 0
+      ? `🔥 ${streaks.current} din ki tapasya jaari hai`
+      : '';
+
+    const wroteToday = entries.some(e => new Date(e.ts).toDateString() === now.toDateString());
+    $('write-hint').textContent = wroteToday
+      ? 'Aaj ka adhyaya likha ja chuka hai — par kalam rukti nahi.'
+      : 'Aaj ka panna abhi khaali hai.';
+
+    const lastVowEntry = entries.find(e => e.vow);
+    if (lastVowEntry && new Date(lastVowEntry.ts).toDateString() !== now.toDateString()) {
+      $('vow-text').textContent = '\u201C' + lastVowEntry.vow + '\u201D' + (VOW_TXT[vowStatus(lastVowEntry)] || '');
+      $('vow-recall').classList.remove('hidden');
+    } else {
+      $('vow-recall').classList.add('hidden');
+    }
+
+    const toc = $('toc');
+    toc.innerHTML = '';
+    const recent = entries.slice(0, 3);
+    $('toc-empty').classList.toggle('hidden', recent.length > 0);
+
+    for (const entry of recent) {
+      const li = document.createElement('li');
+
+      const t = document.createElement('span');
+      t.className = 't';
+      t.textContent = entry.title || 'Untitled Adhyaya';
+
+      const dots = document.createElement('span');
+      dots.className = 'dots';
+
+      const d = document.createElement('span');
+      d.className = 'd';
+      d.textContent = new Date(entry.ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
+      li.append(t, dots, d);
+      li.onclick = () => showView('view-read');
+      toc.appendChild(li);
+    }
+  }
+
+  /* ---------- read (with panchang filter + sudhaar) ---------- */
+  /* ek adhyaya ka card — read aur dhundh dono view mein same */
+  function favBtn(entry, cls) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.title = 'Favourite';
+    const sync = () => { b.textContent = entry.fav ? '♥' : '♡'; b.classList.toggle('on', !!entry.fav); };
+    sync();
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      const es = loadEntries();
+      const x = es.find(z => z.id === entry.id);
+      if (!x) return;
+      x.fav = !x.fav;
+      saveEntries(es);
+      entry.fav = x.fav;
+      sync();
+    };
+    return b;
+  }
+
+  function refreshParvaBadges(card, entry) {
+    const meta = card.querySelector('.meta');
+    if (!meta) return;
+    meta.querySelectorAll('.pvb').forEach(x => x.remove());
+    entryParvas(entry).forEach(pn => {
+      const pv = document.createElement('span');
+      pv.className = 'mood pvb';
+      pv.textContent = '🚩 ' + pn;
+      meta.appendChild(pv);
+    });
+  }
+  function parvaMenu(entry, card) {
+    const old = card.querySelector('.pv-menu');
+    if (old) { old.remove(); return; }
+    const m = document.createElement('div');
+    m.className = 'pv-menu';
+    m.onclick = ev => ev.stopPropagation();
+    const set = (p, on) => {
+      const es = loadEntries();
+      const x = es.find(z => z.id === entry.id);
+      if (!x) return;
+      const ps = entryParvas(x).filter(q => q !== p);
+      x.parvas = on ? [...ps, p] : ps;
+      delete x.parva;
+      saveEntries(es);
+      entry.parvas = x.parvas; delete entry.parva;
+      draw();
+      refreshParvaBadges(card, entry);
+    };
+    const draw = () => {
+      m.innerHTML = '';
+      const cur = entryParvas(entry);
+      loadParvas().forEach(p => {
+        const l = document.createElement('label');
+        const c = document.createElement('input');
+        c.type = 'checkbox';
+        c.checked = cur.includes(p);
+        c.onchange = () => set(p, c.checked);
+        const t = document.createElement('span');
+        t.textContent = p;
+        l.append(c, t);
+        m.appendChild(l);
+      });
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'pv-new';
+      inp.placeholder = 'Naya parva — likho, Enter dabao';
+      inp.maxLength = 30;
+      inp.onkeydown = ev => {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        const n = addParva(inp.value);
+        if (n) set(n, true);
+      };
+      m.appendChild(inp);
+    };
+    draw();
+    card.appendChild(m);
+  }
+  document.addEventListener('click', ev => {
+    if (ev.target.closest('.pv-menu')) return;
+    document.querySelectorAll('.pv-menu').forEach(x => x.remove());
+  });
+
+  function buildEntryCard(entry) {
+    const card = document.createElement('article');
+    card.className = 'entry';
+
+    const h3 = document.createElement('h3');
+    h3.textContent = entry.title || 'Untitled Adhyaya';
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = new Date(entry.ts).toLocaleString(undefined, {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    }) + (entry.edited ? ' — sudhaara gaya' : '');
+
+    if (entry.mood) {
+      const mood = document.createElement('span');
+      mood.className = 'mood';
+      mood.textContent = entry.mood;
+      meta.appendChild(mood);
+    }
+
+    entryParvas(entry).forEach(pn => {
+      const pv = document.createElement('span');
+      pv.className = 'mood pvb';
+      pv.textContent = '🚩 ' + pn;
+      meta.appendChild(pv);
+    });
+
+    card.append(h3, meta);
+
+    const rating = Math.min(5, Math.max(1, Math.round(entry.rating || 0)));
+    if (rating) {
+      const r = document.createElement('div');
+      r.className = 'rating-line';
+      r.title = rating + ' / 5 taare';
+      r.textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+      card.appendChild(r);
+    }
+
+    const p = document.createElement('p');
+    p.textContent = entry.body;
+    card.appendChild(p);
+
+    if (entry.img) {
+      const im = document.createElement('img');
+      im.className = 'entry-img';
+      im.src = entry.img;
+      im.alt = 'Adhyaya ki tasveer';
+      card.appendChild(im);
+    }
+
+    if (entry.lesson) {
+      const seekh = document.createElement('div');
+      seekh.className = 'seekh';
+      seekh.textContent = 'Seekh: ' + entry.lesson;
+      card.appendChild(seekh);
+    }
+
+    if (entry.krodh) {
+      const kr = document.createElement('div');
+      kr.className = 'krodh';
+      kr.textContent = 'Bevajah krodh: ' + entry.krodh;
+      card.appendChild(kr);
+    }
+
+    if (entry.vow) {
+      const vow = document.createElement('div');
+      vow.className = 'vow';
+      vow.textContent = 'Pratigya: ' + entry.vow + (VOW_TXT[vowStatus(entry)] || '');
+      card.appendChild(vow);
+    }
+
+    if (entry.aabhaar) {
+      const ab = document.createElement('div');
+      ab.className = 'aabhaar';
+      ab.textContent = 'Aabhaar: ' + entry.aabhaar;
+      card.appendChild(ab);
+    }
+
+    const tags = getTags(entry);
+    if (tags.length) {
+      const row = document.createElement('div');
+      row.className = 'tag-row';
+      for (const t of tags) {
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'tag-mini';
+        c.textContent = '#' + t;
+        c.title = 'Is chinh ke saare adhyaya dhoondo';
+        c.onclick = () => { rf.q = t.toLowerCase(); $('rd-search').value = t; showView('view-read'); };
+        row.appendChild(c);
+      }
+      card.appendChild(row);
+    }
+
+    const pb = document.createElement('button');
+    pb.type = 'button';
+    pb.className = 'edit';
+    pb.title = 'Parva mein jodo';
+    pb.textContent = '⚑';
+    pb.style.right = '5.5rem';
+    pb.onclick = (ev) => { ev.stopPropagation(); parvaMenu(entry, card); };
+    card.appendChild(pb);
+
+    const fv = favBtn(entry, 'edit fav-btn');
+    fv.style.right = '3.9rem';
+    card.appendChild(fv);
+
+    const edit = document.createElement('button');
+    edit.className = 'edit';
+    edit.title = 'Sudhaaro yeh adhyaya';
+    edit.textContent = '✎';
+    edit.onclick = () => editEntry(entry);
+    card.appendChild(edit);
+
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.title = 'Erase this adhyaya';
+    del.textContent = '✕';
+    del.onclick = () => {
+      if (!confirm('Yeh adhyaya hamesha ke liye mit jaayega. Pakka?')) return;
+      try { if (entry.vowDate) removeVowTasks(entry); } catch {}
+      saveEntries(loadEntries().filter(e => e.id !== entry.id));
+      if (!$('view-dhundh').classList.contains('hidden')) renderDhundh();
+      else if (!$('view-parva').classList.contains('hidden')) renderParva();
+      else renderEntries();
+    };
+    card.appendChild(del);
+
+    return card;
+  }
+
+  const rf = { q: '', yoddha: '', sort: 'new', fav: false };
+  const _t = e => new Date(e.ts).getTime();
+  const _r = e => Math.min(5, Math.max(0, Math.round(e.rating || 0)));
+  const _w = e => e.locked ? (e.wc || 0) : (e.body || '').trim().split(/\s+/).filter(Boolean).length;
+  const SORTS = {
+    new:   (a, b) => _t(b) - _t(a),
+    old:   (a, b) => _t(a) - _t(b),
+    happy: (a, b) => _r(b) - _r(a) || _t(b) - _t(a),
+    sad:   (a, b) => (_r(a) || 9) - (_r(b) || 9) || _t(b) - _t(a),
+    long:  (a, b) => _w(b) - _w(a),
+    short: (a, b) => _w(a) - _w(b)
+  };
+  const CHIPS = [['new', 'Naye pehle'], ['old', 'Puraane pehle'], ['happy', 'Sabse khush'], ['sad', 'Sabse udaas'], ['long', 'Sabse lambe'], ['short', 'Sabse chhote']];
+
+  function renderChips() {
+    const w = $('rd-chips');
+    w.innerHTML = '';
+    CHIPS.forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fchip' + (rf.sort === k ? ' on' : '');
+      b.textContent = label;
+      b.onclick = () => { rf.sort = k; renderChips(); renderEntries(); $('rd-panel').classList.add('hidden'); syncFilterBtn(); };
+      w.appendChild(b);
+    });
+    const f = document.createElement('button');
+    f.type = 'button';
+    f.className = 'fchip' + (rf.fav ? ' on' : '');
+    f.style.gridColumn = '1 / -1';
+    f.textContent = 'Sirf Favourites';
+    f.onclick = () => { rf.fav = !rf.fav; renderChips(); renderEntries(); $('rd-panel').classList.add('hidden'); syncFilterBtn(); };
+    w.appendChild(f);
+  }
+  function refreshReadFilters() {
+    const y = $('rd-yoddha');
+    y.innerHTML = '';
+    y.add(new Option('Sab yoddha', ''));
+    YODDHAS.forEach(([em, n]) => y.add(new Option(em + ' ' + n, n)));
+    y.value = rf.yoddha;
+    renderChips();
+  }
+
+  function hl(el, text, q) {
+    el.textContent = '';
+    const lo = text.toLowerCase();
+    let i = 0;
+    while (q) {
+      const j = lo.indexOf(q, i);
+      if (j < 0) break;
+      el.append(text.slice(i, j));
+      const m = document.createElement('mark');
+      m.textContent = text.slice(j, j + q.length);
+      el.append(m);
+      i = j + q.length;
+    }
+    el.append(text.slice(i));
+  }
+
+  function afterUnlock() {
+    renderHome();
+    if (!$('view-read').classList.contains('hidden')) { refreshReadFilters(); renderEntries(); }
+    if (!$('view-parva').classList.contains('hidden')) renderParva();
+    if (!$('view-cal').classList.contains('hidden')) renderCal();
+    if (!$('view-stats').classList.contains('hidden')) { renderStats(); renderRecap(); }
+    syncVaultBtn();
+  }
+
+  function buildCompactCard(entry, q = '') {
+    const card = document.createElement('article');
+    card.className = 'entry compact';
+    card.tabIndex = 0;
+
+    const top = document.createElement('div');
+    top.className = 'ctop';
+    const cy = document.createElement('div');
+    cy.className = 'cy';
+    const yn = yoddhaNameFromMood(entry.mood);
+    const em = entry.mood ? entry.mood.split(' ')[0] : '📖';
+    cy.innerHTML = '<span class="em"></span><span class="nm"></span>';
+    cy.firstChild.textContent = em;
+    cy.lastChild.textContent = yn || 'Bina yoddha';
+    const r = _r(entry);
+    const st = document.createElement('div');
+    st.className = 'cstars';
+    st.textContent = r ? '★'.repeat(r) + '☆'.repeat(5 - r) : '';
+    const right = document.createElement('div');
+    right.style.cssText = 'display:flex;align-items:center;gap:.4rem';
+    if (entry.locked) { const lk = document.createElement('span'); lk.textContent = '🔒'; right.append(st, lk); }
+    else right.append(st, favBtn(entry, 'fav-btn'));
+    top.append(cy, right);
+
+    const h3 = document.createElement('h3');
+    hl(h3, entry.title || 'Untitled Adhyaya', q);
+
+    const line = document.createElement('div');
+    line.className = 'cline';
+    line.textContent = [new Date(entry.ts).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+      ...entryParvas(entry).map(x => '🚩 ' + x)].join('  •  ');
+
+    let txt = (entry.body || '').replace(/\s+/g, ' ').trim();
+    if (q) { const k = txt.toLowerCase().indexOf(q); if (k > 90) txt = '…' + txt.slice(k - 50); }
+    const p = document.createElement('div');
+    p.className = 'cprev';
+    hl(p, txt.length > 160 ? txt.slice(0, 160).trimEnd() + '…' : txt, q);
+
+    card.append(top, h3, line, p);
+    const open = () => {
+      const full = buildEntryCard(entry);
+      const b = document.createElement('button');
+      b.className = 'collapse-btn';
+      b.textContent = 'chhota karo ▴';
+      b.onclick = () => full.replaceWith(card);
+      full.appendChild(b);
+      card.replaceWith(full);
+    };
+    if (entry.locked) card.classList.add('lockedc');
+    const act = entry.locked ? (async () => { if (await Vault.unlockPrompt()) afterUnlock(); }) : open;
+    card.onclick = act;
+    card.onkeydown = e => { if (e.key === 'Enter') act(); };
+    return card;
+  }
+
+  function renderEntries() {
+    const all = loadEntries();
+    let entries = readFilter
+      ? all.filter(e => new Date(e.ts).toDateString() === readFilter.toDateString())
+      : all;
+    const active = !!(rf.q || rf.yoddha || rf.fav);
+    if (rf.fav) entries = entries.filter(e => e.fav);
+    if (rf.q) entries = entries.filter(e => [e.title, e.body, e.lesson, e.krodh, e.vow, e.aabhaar, e.mood, ...entryParvas(e), ...getTags(e)].join(' ').toLowerCase().includes(rf.q));
+    if (rf.yoddha) entries = entries.filter(e => yoddhaNameFromMood(e.mood).toLowerCase() === rf.yoddha.toLowerCase());
+    entries = entries.slice().sort(SORTS[rf.sort] || SORTS.new);
+
+    const container = $('entries');
+    container.innerHTML = '';
+    /* room for the filter dropdown only while the page is short */
+    $('view-read').style.minHeight = entries.length < 4 ? '400px' : '';
+
+    const chip = $('read-filter');
+    if (readFilter) {
+      chip.textContent = '☰ ' + readFilter.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) + ' — sab dikhao';
+      chip.classList.remove('hidden');
+    } else {
+      chip.classList.add('hidden');
+    }
+
+    $('count').textContent = all.length
+      ? ((readFilter || active)
+          ? `${entries.length} adhyaya mile — kul ${all.length} Adhyāyāḥ`
+          : `Aapki kahaani mein ${all.length} Adhyāyāḥ — aur likhte raho`)
+      : '';
+
+    if (!entries.length) {
+      container.innerHTML = (readFilter || active)
+        ? '<div class="empty">Is khoj mein koi adhyaya nahi mila.</div>'
+        : '<div class="empty">Panna khaali hai. Har kahaani ek line se shuru hoti hai.</div>';
+      return;
+    }
+    for (const entry of entries) container.appendChild(buildCompactCard(entry, rf.q));
+    if (Vault.isOn() && !Vault.isUnlocked()) $('count').textContent = '🔒 Gupt lipi — kholne ke liye kisi adhyaya par tap karo';
+  }
+
+  function syncFilterBtn() {
+    const b = $('rd-filter-btn');
+    b.classList.toggle('on', !$('rd-panel').classList.contains('hidden'));
+    b.classList.toggle('dot', rf.sort !== 'new' || !!rf.yoddha || rf.fav);
+  }
+  $('rd-filter-btn').onclick = () => { $('rd-panel').classList.toggle('hidden'); syncFilterBtn(); };
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#rd-panel, #rd-filter-btn') && !$('rd-panel').classList.contains('hidden')) {
+      $('rd-panel').classList.add('hidden'); syncFilterBtn();
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('rd-panel').classList.contains('hidden')) { $('rd-panel').classList.add('hidden'); syncFilterBtn(); }
+  });
+  $('rd-go').onclick = () => $('rd-search').focus();
+  $('rd-search').addEventListener('input', e => { rf.q = e.target.value.trim().toLowerCase(); renderEntries(); });
+  $('rd-yoddha').onchange = e => { rf.yoddha = e.target.value; renderEntries(); syncFilterBtn(); };
+
+  $('read-filter').onclick = () => { readFilter = null; renderEntries(); };
+
+  /* ---------- dhundh: chinh ki kitaab ---------- */
+  function tagIndex() {
+    const map = new Map();   // lowercase chinh -> { display, count, ratings }
+    for (const e of loadEntries()) {
+      for (const t of getTags(e)) {
+        const key = t.toLowerCase();
+        if (!map.has(key)) map.set(key, { display: t, count: 0, ratings: [] });
+        const rec = map.get(key);
+        rec.count++;
+        if (e.rating) rec.ratings.push(Math.min(5, Math.max(1, Math.round(e.rating))));
+      }
+    }
+    return map;
+  }
+
+  function avgRating(ratings) {
+    if (!ratings.length) return null;
+    return ratings.reduce((s, n) => s + n, 0) / ratings.length;
+  }
+
+  function renderDhundh() {
+    if (dhundhTag) {
+      $('dhundh-list').classList.add('hidden');
+      $('dhundh-detail').classList.remove('hidden');
+      renderDhundhDetail(dhundhTag);
+    } else {
+      $('dhundh-detail').classList.add('hidden');
+      $('dhundh-list').classList.remove('hidden');
+      renderDhundhList();
+    }
+  }
+
+  function renderDhundhList() {
+    const q = normalizeTag($('dhundh-search').value).toLowerCase();
+    const chips = $('dhundh-chips');
+    chips.innerHTML = '';
+
+    const recs = [...tagIndex().values()]
+      .filter(r => !q || r.display.toLowerCase().includes(q))
+      .sort((a, b) => b.count - a.count || a.display.localeCompare(b.display));
+
+    $('dhundh-empty').classList.toggle('hidden', recs.length > 0);
+
+    for (const r of recs) {
+      const avg = avgRating(r.ratings);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'dhundh-chip';
+
+      const nm = document.createElement('span');
+      nm.textContent = '#' + r.display;
+
+      const count = document.createElement('span');
+      count.className = 'chip-count';
+      count.textContent = r.count;
+
+      chip.append(nm, count);
+
+      if (avg !== null) {
+        const av = document.createElement('span');
+        av.className = 'chip-avg';
+        av.textContent = '★ ' + avg.toFixed(1);
+        chip.appendChild(av);
+      }
+
+      chip.onclick = () => { dhundhTag = r.display; renderDhundh(); };
+      chips.appendChild(chip);
+    }
+  }
+
+  function renderDhundhDetail(tag) {
+    const key = tag.toLowerCase();
+    const entries = loadEntries().filter(e => getTags(e).some(t => t.toLowerCase() === key));
+
+    $('dhundh-tag-name').textContent = '#' + tag;
+
+    const ratings = entries.filter(e => e.rating).map(e => Math.min(5, Math.max(1, Math.round(e.rating))));
+    const avg = avgRating(ratings);
+    $('dhundh-stats').textContent = `${entries.length} adhyaya • ` +
+      (avg !== null ? `avg ${avg.toFixed(1)} ★` : 'abhi koi taare nahi');
+
+    const box = $('dhundh-entries');
+    box.innerHTML = '';
+    if (!entries.length) {
+      box.innerHTML = '<div class="empty">Is chinh ke koi adhyaya nahi mile.</div>';
+      return;
+    }
+    for (const e of entries) box.appendChild(buildEntryCard(e));
+  }
+
+  $('dhundh-back').onclick = () => { dhundhTag = null; renderDhundh(); };
+  $('dhundh-search').addEventListener('input', () => { if (!dhundhTag) renderDhundhList(); });
+
+  /* ---------- sudhaar: load an old adhyaya back onto the pages ---------- */
+  function editEntry(entry) {
+    skipDraftRestore = true;          // the draft must not clobber the loaded adhyaya
+    editingId = entry.id;
+    $('save').textContent = '॥ Sudhaar ॥';
+    $('draft-banner').classList.add('hidden');
+
+    $('title').value = entry.title || '';
+    const parts = (entry.body || '').split('\n\n');   // put the paragraphs back across both pages
+    $('body').value = parts[0] || '';
+    $('body2').value = parts.slice(1).join('\n\n');
+    $('lesson').value = entry.lesson || '';
+    $('krodh').value = entry.krodh || '';
+    $('vow').value = entry.vow || '';
+    $('aabhaar').value = entry.aabhaar || '';
+
+    selectedMood = entry.mood || '';
+    const sel = $('yoddha-select');
+    sel.value = selectedMood;
+    if (selectedMood && sel.value !== selectedMood) selectedMood = '';   // mood from an older kitaab, no match
+    sel.classList.toggle('placeholder', !selectedMood);
+
+    currentTags = Array.isArray(entry.tags) ? entry.tags.slice() : [];
+    renderTagChips();
+    setParvas(entryParvas(entry));
+    selectedRating = Math.min(5, Math.max(0, Math.round(entry.rating || 0)));
+    renderStars();
+
+    attachedImg = entry.img || '';
+    if (attachedImg) {
+      $('attach-img').src = attachedImg;
+      $('attach-preview').classList.remove('hidden');
+      $('attach-btn').classList.add('has-photo');
+    } else {
+      clearAttachment();
+    }
+
+    setManan(!!(entry.lesson || entry.krodh || entry.vow || entry.aabhaar || entry.mood || currentTags.length || selectedRating || selectedParvas.length));
+
+    showView('view-write');
+  }
+
+  /* while sudhaar is on, keystrokes belong to the old adhyaya —
+     they must not overwrite the new adhyaya's draft waiting in the wings */
+  const saveDraftForNew = saveDraft;
+  saveDraft = function () { if (!editingId) saveDraftForNew(); };
+
+  /* ---------- aankde (stats) ---------- */
+  function renderStats() {
+    const entries = loadEntries();
+    const streaks = computeStreaks();
+
+    let words = 0, photos = 0, aabhaarCount = 0;
+    const dayCount = {};
+    const moodCount = {};
+    for (const e of entries) {
+      words += (e.body || '').trim().split(/\s+/).filter(Boolean).length;
+      if (e.img) photos++;
+      if (e.aabhaar) aabhaarCount++;
+      const dow = new Date(e.ts).getDay();
+      dayCount[dow] = (dayCount[dow] || 0) + 1;
+      if (e.mood) {
+        const key = e.mood.split(' — ')[0];
+        moodCount[key] = (moodCount[key] || 0) + 1;
+      }
+    }
+
+    $('st-total').textContent = entries.length;
+    $('st-words').textContent = words;
+    $('st-avg').textContent = entries.length ? Math.round(words / entries.length) : 0;
+    $('st-streak').textContent = streaks.current;
+    $('st-best').textContent = streaks.best;
+    $('st-photos').textContent = photos;
+    $('st-aabhaar').textContent = aabhaarCount;
+
+    const rated = entries.filter(e => e.rating).map(e => Math.min(5, Math.max(1, Math.round(e.rating))));
+    const avg = avgRating(rated);
+    $('st-rating').textContent = avg !== null ? avg.toFixed(1) + ' ★' : '—';
+
+    let topTag = '—', topN = 0;
+    for (const rec of tagIndex().values()) {
+      if (rec.count > topN) { topN = rec.count; topTag = rec.display; }
+    }
+    $('st-tag').textContent = topTag;
+
+    const DOW = ['Ravivaar', 'Somvaar', 'Mangalvaar', 'Budhvaar', 'Guruvaar', 'Shukravaar', 'Shanivaar'];
+    let busiest = '—', max = 0;
+    for (const k in dayCount) {
+      if (dayCount[k] > max) { max = dayCount[k]; busiest = DOW[k]; }
+    }
+    $('st-day').textContent = busiest;
+
+    const bars = $('yoddha-bars');
+    bars.innerHTML = '';
+    const sorted = Object.entries(moodCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (!sorted.length) {
+      bars.innerHTML = '<div class="bars-empty">Abhi koi yoddha nahi chuna gaya.</div>';
+    } else {
+      const top = sorted[0][1];
+      for (const [name, n] of sorted) {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+
+        const nm = document.createElement('span');
+        nm.className = 'bar-name';
+        nm.textContent = name;
+
+        const track = document.createElement('div');
+        track.className = 'bar-track';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.width = Math.round(n / top * 100) + '%';
+        track.appendChild(fill);
+
+        const ct = document.createElement('span');
+        ct.className = 'bar-count';
+        ct.textContent = n;
+
+        row.append(nm, track, ct);
+        bars.appendChild(row);
+      }
+    }
+  }
+
+  /* ---------- panchang (calendar) ---------- */
+  function renderCal() {
+    const grid = $('cal-grid');
+    grid.innerHTML = '';
+
+    const y = calMonth.getFullYear(), m = calMonth.getMonth();
+    $('cal-label').textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+    const written = new Set();
+    const dayRatings = new Map();
+    loadEntries().forEach(e => {
+      const k = new Date(e.ts).toDateString();
+      written.add(k);
+      if (e.rating) { if (!dayRatings.has(k)) dayRatings.set(k, []); dayRatings.get(k).push(e.rating); }
+    });
+    const today = new Date();
+
+    for (const d of ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']) {
+      const el = document.createElement('div');
+      el.className = 'cal-dow';
+      el.textContent = d;
+      grid.appendChild(el);
+    }
+
+    const firstDow = new Date(y, m, 1).getDay();
+    for (let i = 0; i < firstDow; i++) grid.appendChild(document.createElement('div'));
+
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(y, m, day);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-day';
+      btn.textContent = day;
+      if (date.toDateString() === today.toDateString()) btn.classList.add('today');
+      if (written.has(date.toDateString())) {
+        btn.classList.add('written');
+        const rs = dayRatings.get(date.toDateString());
+        if (rs) {
+          const a = rs.reduce((x, y) => x + y, 0) / rs.length;
+          btn.classList.add('rc', 'r' + Math.min(5, Math.max(1, Math.round(a))));
+          btn.title = a.toFixed(1) + ' taare';
+        }
+        btn.onclick = () => { readFilter = date; showView('view-read'); };
+      }
+      grid.appendChild(btn);
+    }
+  }
+
+  $('cal-prev').onclick = () => {
+    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1);
+    renderCal();
+  };
+  $('cal-next').onclick = () => {
+    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1);
+    renderCal();
+  };
+
+  /* ---------- save (new adhyaya, or sudhaar of an old one) ---------- */
+  $('save').onclick = () => {
+    const page1 = $('body').value.trim();
+    const page2 = $('body2').value.trim();
+    const body = [page1, page2].filter(Boolean).join('\n\n');
+    if (!body) {
+      alert('Aaj ki kahaani adhoori hai, Parth — kuch toh likh do!');
+      return;
+    }
+
+    const entries = loadEntries();
+    const fields = {
+      title: $('title').value.trim(),
+      body,
+      lesson: $('lesson').value.trim(),
+      krodh: $('krodh').value.trim(),
+      vow: $('vow').value.trim(),
+      aabhaar: $('aabhaar').value.trim(),
+      mood: selectedMood,
+      img: attachedImg,
+      tags: currentTags.slice(),
+      rating: selectedRating,
+      parvas: selectedParvas.slice(),
+      parva: undefined
+    };
+
+    if (editingId) {
+      const idx = entries.findIndex(e => e.id === editingId);
+      if (idx > -1) {
+        entries[idx] = { ...entries[idx], ...fields, edited: new Date().toISOString() };
+        if (!saveEntries(entries)) {
+          alert('Kitaab mein jagah nahi bachi, Yoddha. Kuch puraane adhyaya mitao, phir sudhaar karo.');
+          return;
+        }
+      } else {
+        editingId = null;   // the adhyaya vanished — save it as a fresh one instead
+      }
+    }
+
+    if (!editingId) {
+      entries.unshift({ id: Date.now(), ...fields, ts: new Date().toISOString() });
+      if (!saveEntries(entries)) {
+        /* storage full — retry once without the photo so words are never lost */
+        entries[0].img = '';
+        if (saveEntries(entries)) {
+          alert('Kitaab bhar gayi hai — tasveer nahi jud paayi, par shabd surakshit hain. Puraane adhyaya mitao toh jagah banegi.');
+        } else {
+          entries.shift();
+          alert('Kitaab poori bhar chuki hai, Yoddha. Kuch puraane adhyaya mitao, phir likho.');
+          return;
+        }
+      }
+      clearDraft();   // the draft became the adhyaya — only for new saves, never for sudhaar
+    }
+
+    syncVowFor(editingId || entries[0].id);
+
+    resetWriteForm();
+    resetEditState();
+    $('draft-banner').classList.add('hidden');
+    /* new writing never asks for the passcode: when locked, go home instead of the old entries */
+    showView(Vault.isUnlocked() ? 'view-read' : 'view-home');
+  };
+
+  /* ---------- PWA: manifest at runtime + service worker when hosted ---------- */
+  function registerPWA() {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 192;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#4a1010';
+      ctx.fillRect(0, 0, 192, 192);
+      ctx.font = '120px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#c9a227';
+      ctx.fillText('☸', 96, 104);
+      const manifest = {
+        name: 'Aaj Ki Kahaani',
+        short_name: 'Aaj Ki Kahaani',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#1a0f08',
+        theme_color: '#4a1010',
+        icons: [{ src: canvas.toDataURL('image/png'), sizes: '192x192', type: 'image/png' }]
+      };
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+      document.head.appendChild(link);
+    } catch { /* manifest is a bonus, never a blocker */ }
+
+    if ('serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  /* ---------- boot ---------- */
+  const now = new Date();
+  const todaysIdeas = CHAPTER_IDEAS[now.getDay()];
+  $('title').placeholder = todaysIdeas[now.getDate() % todaysIdeas.length];
+
+  const [sa, en] = SHLOKAS[now.getDate() % SHLOKAS.length];
+  $('shloka').innerHTML = `${sa}<small>${en}</small>`;
+
+  buildYoddhaSelect();
+  applyNight();
+  registerPWA();
+  showCover();
+</script>
+
+</body>
+</html>
