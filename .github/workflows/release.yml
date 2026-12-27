@@ -45,7 +45,35 @@ jobs:
           echo "SABHA_TAG=$TAG" >> "$GITHUB_ENV"
           echo "SABHA_CODE=$CODE" >> "$GITHUB_ENV"
           echo "SABHA_NAME=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Select reviewed test candidate or fully automated signed build
+        id: mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f "ota-candidates/$SABHA_TAG/version.json" ]]; then
+            echo 'prebuilt=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'prebuilt=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify and stage locally signed prebuilt TEST APKs (no CI secrets)
+        if: steps.mode.outputs.prebuilt == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="ota-candidates/$SABHA_TAG"
+          node scripts/verify-prebuilt-release.mjs "$dir" "$SABHA_TAG" "$GITHUB_REPOSITORY" "$SABHA_CODE"
+          for abi in arm64-v8a armeabi-v7a; do
+            apk="$dir/sabha-$abi.apk"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/sabha-cert.txt"
+            # Same signer as the owner's successfully installed v23 TEST APK.
+            grep -iq '3eec32546ebbb9fb318bc6d71190d9bd2c65b8daac00a3595ca6aa44ff6e9978' "$RUNNER_TEMP/sabha-cert.txt"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" > "$RUNNER_TEMP/sabha-package.txt"
+            grep -Fq "name='app.sabha.personal' versionCode='$SABHA_CODE' versionName='$SABHA_NAME'" "$RUNNER_TEMP/sabha-package.txt"
+          done
+          mkdir -p release
+          cp "$dir"/{sabha-arm64-v8a.apk,sabha-armeabi-v7a.apk,version.json,SHA256SUMS,changelog.txt} release/
       - name: Web, verifier and Android unit tests
+        if: steps.mode.outputs.prebuilt != 'true'
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -79,6 +107,7 @@ jobs:
           npm run audit:site
           (cd android && bash ./gradlew --no-daemon :app:testDebugUnitTest)
       - name: Build split APKs with the existing v22 TEST signer
+        if: steps.mode.outputs.prebuilt != 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
