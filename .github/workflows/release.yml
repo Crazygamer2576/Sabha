@@ -62,6 +62,28 @@ jobs:
           set -euo pipefail
           dir="ota-candidates/$SABHA_TAG"
           node scripts/verify-prebuilt-release.mjs "$dir" "$SABHA_TAG" "$GITHUB_REPOSITORY" "$SABHA_CODE"
+          # The first test update must carry the byte-identical web assets
+          # (including the embedded account URL and publishable key) audited
+          # in the owner's installed v23 APK. Review/pin future candidates
+          # separately rather than silently accepting arbitrary prebuilt APKs.
+          if [[ "$SABHA_TAG" != 'v1.22.0' ]]; then
+            echo 'No independently reviewed web-asset baseline for this prebuilt tag.' >&2
+            exit 1
+          fi
+          python3 - "$dir" <<'PY'
+          import hashlib, sys, zipfile
+          expected = '6f03bd84984d798d2c1af70f82e29d273997051f52fcddfaf54c4fdbb0d84e42'
+          for abi in ('arm64-v8a', 'armeabi-v7a'):
+              with zipfile.ZipFile(f'{sys.argv[1]}/sabha-{abi}.apk') as apk:
+                  names = sorted(n for n in apk.namelist()
+                                 if n.startswith('assets/public/') and not n.endswith('/'))
+                  inventory = ''.join(f'{n}\t{hashlib.sha256(apk.read(n)).hexdigest()}\n'
+                                      for n in names)
+                  digest = hashlib.sha256(inventory.encode()).hexdigest()
+                  if len(names) != 15 or digest != expected:
+                      raise SystemExit(f'{abi}: packaged website differs from the audited v23 baseline')
+          print('Both packaged websites match the installed v23 baseline.')
+          PY
           for abi in arm64-v8a armeabi-v7a; do
             apk="$dir/sabha-$abi.apk"
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/sabha-cert.txt"

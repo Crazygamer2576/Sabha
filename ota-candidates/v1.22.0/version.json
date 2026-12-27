@@ -1,0 +1,16 @@
+{
+  "package": "app.sabha.personal",
+  "version": "1.22.0",
+  "versionCode": 1022000,
+  "changelog": "First in-app APK update test. No new app features. Confirm that Android installs over v23 and your saved Sabha data remains present. This is a TEST, not a final release.",
+  "arm64_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.0/sabha-arm64-v8a.apk",
+  "arm32_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.0/sabha-armeabi-v7a.apk",
+  "sha256": {
+    "arm64-v8a": "81dde38edaaf528af7bbc44973a60078a30e7c8a2ab526fbbc2598f86cb8ce1c",
+    "armeabi-v7a": "81dde38edaaf528af7bbc44973a60078a30e7c8a2ab526fbbc2598f86cb8ce1c"
+  },
+  "size": {
+    "arm64-v8a": 4957002,
+    "armeabi-v7a": 4957002
+  }
+}
