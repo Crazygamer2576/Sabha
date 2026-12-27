@@ -122,13 +122,13 @@ function draw(inner: string, scene: 'login' | 'morning' | 'night' | 'closed' = '
 }
 function login(message = ''): void {
   if (!message) {message=sessionStorage.getItem(SIGNOUT_NOTICE_KEY)??'';sessionStorage.removeItem(SIGNOUT_NOTICE_KEY);}
-  draw(`<h1>Welcome back.</h1><p>${androidRitual() ? 'Sign in to your Sabha account. The camera stays off until you choose to start a scan.' : 'Sign in, then unlock private sync to open Sabha. The website does not punch in or scan QR codes.'}</p>
-    <form id="ritual-login"><label>Email <input name="email" type="email" autocomplete="username" enterkeyhint="next" required></label>
+  draw(`<div class="ritual-login-copy"><h1>Welcome back.</h1><p>Sign in to Sabha. Your private-sync passphrase is separate.</p></div>
+    <form id="ritual-login"><label>Email address <input name="email" type="email" autocomplete="username" inputmode="email" enterkeyhint="next" required></label>
       <label>Password <input name="password" type="password" autocomplete="current-password" enterkeyhint="go" required minlength="8"></label>
-      <div class="ritual-actions"><button type="submit">Sign in</button><button type="button" data-ritual="signup">Create account</button></div></form>
-    <p><a href="./recover.html">Forgot your account password?</a></p>
+      <div class="ritual-actions"><button type="submit">Sign in</button></div></form>
+    <div class="ritual-login-links"><a href="./recover.html">Forgot password?</a><button type="button" data-ritual="signup">Create account</button></div>
     <p class="ritual-error" role="alert">${esc(message)}</p>
-    <small>${import.meta.env.VITE_ORIGINAL_SYNC === 'true' ? 'Account times sync. Once inside, unlock separate end-to-end encrypted sync for your four unchanged originals. Camera frames are never uploaded.' : 'Account and ritual times are synced. Your original diary, tasks, and camera frames are not uploaded by this feature.'}</small>`);
+    <small>${androidRitual() ? 'Your camera stays off until you choose to scan. Fingerprint private-sync unlock comes after sign-in, if saved.' : 'Website sign-in never records a QR punch. Unlock private sync separately after signing in.'}</small>`);
 }
 function nightView(): void {
   const notice=sessionStorage.getItem(SIGNOUT_NOTICE_KEY)??'';
@@ -238,7 +238,8 @@ export function setupRitualGate(enter: () => void, preview: () => void): void {
   onPreview = preview;
   panel = document.createElement('div');
   panel.className = 'ritual-gate';
-  panel.setAttribute('aria-live','polite');
+  // Individual status/error nodes announce changes; making the whole gate a
+  // live region re-announces a large screen on every small state transition.
   document.body.appendChild(panel);
   if (!configured || !client) {
     // A missing/mistyped publishable account configuration is a failed
@@ -260,8 +261,12 @@ export function setupRitualGate(enter: () => void, preview: () => void): void {
     if (!(e.target instanceof HTMLFormElement) || e.target.id !== 'ritual-login') return;
     e.preventDefault(); // Even a second Enter must not reload the page while busy.
     if(busy)return;
-    busy = true; setError('Signing in…');
-    const values = new FormData(e.target);
+    const form=e.target;
+    const submit=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    busy = true; setError('');
+    form.setAttribute('aria-busy','true');
+    if(submit){submit.disabled=true;submit.textContent='Signing in…';}
+    const values = new FormData(form);
     const email = String(values.get('email') ?? '').trim();
     const password = String(values.get('password') ?? '');
     try {
@@ -271,7 +276,10 @@ export function setupRitualGate(enter: () => void, preview: () => void): void {
       catch (err) { scanScreen('morning', `Signed in, but sync is unavailable: ${errorText(err)}`); }
     } catch (err) {
       setError(`Sign-in could not be verified: ${errorText(err)}`);
-    } finally { busy = false; }
+    } finally {
+      busy = false;
+      if(form.isConnected){form.removeAttribute('aria-busy');if(submit){submit.disabled=false;submit.textContent='Sign in';}}
+    }
   });
   panel.addEventListener('click', async e => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ritual]');

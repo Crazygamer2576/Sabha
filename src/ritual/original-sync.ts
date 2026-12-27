@@ -1,5 +1,5 @@
 import { client, configured } from './service';
-import {hasBiometricSyncUnlock,saveBiometricSyncUnlock,unlockBiometricSync,forgetBiometricSyncUnlock} from '../native/biometrics';
+import {prepareBiometricSyncUnlock,saveBiometricSyncUnlock,forgetBiometricSyncUnlock} from '../native/biometrics';
 import {Capacitor} from '@capacitor/core';
 import { istDate, weekRangeOf, weekStart } from '../core/dates';
 import { plannedTodoTasks, copyPlannerTasksToTodo } from '../domain/planner-todo';
@@ -669,20 +669,23 @@ export function setupEncryptedSync(continueIntoSabha:()=>void):void {
   if (!enabled) {continueIntoSabha();return;}
   // If returning to the same live session, keep the in-memory passphrase only.
   if (cipher && userId) {continueIntoSabha();return;}
-  const overlay=document.createElement('div');overlay.className='sync-unlock';
-  overlay.innerHTML=`<div class="sync-unlock-card" data-sync-biometric-policy="device-local-v1"><span class="sync-eyebrow">SABHA · PRIVATE SYNC</span>
-    <h1>Keep the originals yours.</h1><p>The four original apps stay unchanged. Their stored data is encrypted on this device before it is sent to your account.</p>
+  const overlay=document.createElement('div');overlay.className='sync-unlock sync-unlock-entry';
+  overlay.innerHTML=`<div class="sync-unlock-card" data-sync-biometric-policy="device-local-v1" role="dialog" aria-modal="true" aria-labelledby="sync-unlock-heading"><span class="sync-eyebrow">SABHA · PRIVATE SYNC</span>
+    <h1 id="sync-unlock-heading">Unlock your space.</h1><p class="sync-intro">Your originals stay encrypted. Unlock with this phone or use your private-sync passphrase.</p>
+    ${Capacitor.getPlatform()==='android'?'<button id="sync-biometric-unlock" type="button" hidden>Unlock with fingerprint</button>':''}
+    <div class="sync-manual"><span class="sync-manual-heading">Private-sync passphrase</span>
     <form id="sync-unlock-form" novalidate>
-      <label>Private sync passphrase <input id="sync-pass" type="password" autocomplete="off" enterkeyhint="go" minlength="12" placeholder="At least 12 characters"></label>
-      <div id="sync-repeat-wrap" hidden><label>Repeat new passphrase <input id="sync-repeat" type="password" autocomplete="off" enterkeyhint="go"></label></div>
-      ${Capacitor.getPlatform()==='android'?'<label><input id="sync-biometric-remember" type="checkbox"> After manual unlock, save this passphrase on this phone behind strong biometrics (opt in; device-only, not a ritual punch)</label>':''}
-      <button id="sync-unlock-button" type="submit" disabled>Unlock and sync</button>
-    </form>
-    ${Capacitor.getPlatform()==='android'?'<button id="sync-biometric-unlock" type="button" hidden>Unlock private sync with phone biometric</button><button id="sync-biometric-forget" type="button" hidden>Remove saved phone biometric sync unlock</button>':''}
-    <button id="sync-unlock-signout" type="button">Sign out without unlocking</button><p class="sync-error" role="alert"></p>
-    <small>This is NOT your account password. Use the SAME passphrase on your phone and laptop. Do not send it to anyone. If you lose it, your encrypted cloud copy cannot be recovered.</small></div>`;
+      <label for="sync-pass">Passphrase <input id="sync-pass" type="password" autocomplete="off" enterkeyhint="go" minlength="12" placeholder="Enter your passphrase"></label>
+      <div id="sync-repeat-wrap" hidden><label for="sync-repeat">Repeat new passphrase <input id="sync-repeat" type="password" autocomplete="off" enterkeyhint="go"></label></div>
+      ${Capacitor.getPlatform()==='android'?'<label class="sync-remember"><input id="sync-biometric-remember" type="checkbox"> Save on this phone for future fingerprint unlock</label>':''}
+      <button id="sync-unlock-button" type="submit" disabled>Continue with passphrase</button>
+    </form></div>
+    <p class="sync-error" role="status" aria-live="polite"></p>
+    <div class="sync-quiet-actions">${Capacitor.getPlatform()==='android'?'<button id="sync-biometric-forget" type="button" hidden>Remove saved fingerprint unlock</button>':''}<button id="sync-unlock-signout" type="button">Sign out</button></div>
+    <small>This is separate from your account password. Keep the same passphrase on your other devices; losing it means your encrypted cloud copy cannot be recovered. A fingerprint unlock on this phone never records a ritual punch.</small></div>`;
   document.body.appendChild(overlay);
   const message=(text:string)=>{const el=overlay.querySelector<HTMLElement>('.sync-error');if(el)el.textContent=text;};
+  message('Checking your account…');
   const button=overlay.querySelector<HTMLButtonElement>('#sync-unlock-button')!;
   const form=overlay.querySelector<HTMLFormElement>('#sync-unlock-form')!;
   const passInput=overlay.querySelector<HTMLInputElement>('#sync-pass')!;
@@ -707,53 +710,87 @@ export function setupEncryptedSync(continueIntoSabha:()=>void):void {
     logout.disabled=true;message('Signing out…');
     const {error}=await client.auth.signOut({scope:'local'});
     if(error){logout.disabled=false;message(`Could not sign out: ${error.message}`);return;}
-    lockEncryptedSync();overlay.remove();window.dispatchEvent(new Event('sabha:sync-unlock-signed-out'));
+    stopAuto();lockEncryptedSync();overlay.remove();window.dispatchEvent(new Event('sabha:sync-unlock-signed-out'));
   });
   let fresh=false;
-  overlay.querySelector<HTMLButtonElement>('#sync-biometric-unlock')?.addEventListener('click',async()=>{
-    if(!ready||fresh||unlockBusy)return;
-    unlockBusy=true;message('Checking your account, then asking Android to unlock this phone’s saved passphrase…');
-    try{
-      const pass=await unlockBiometricSync();
+  let preparedBiometric:Awaited<ReturnType<typeof prepareBiometricSyncUnlock>>|null=null;
+  let autoAttempted=false;
+  const bioButton=overlay.querySelector<HTMLButtonElement>('#sync-biometric-unlock');
+  const forgetButton=overlay.querySelector<HTMLButtonElement>('#sync-biometric-forget');
+  const stopAuto=()=>{
+    document.removeEventListener('visibilitychange',tryAuto);
+    window.removeEventListener('focus',tryAuto);
+  };
+  const tryAuto=()=>{
+    if(!overlay.isConnected){stopAuto();return;}
+    if(autoAttempted||!ready||fresh||!preparedBiometric?.saved||unlockBusy||document.hidden)return;
+    // A person already typing chose the manual route; do not interrupt them.
+    if(passInput.value||document.activeElement===passInput){autoAttempted=true;stopAuto();return;}
+    autoAttempted=true;stopAuto();void runBiometric();
+  };
+  const runBiometric=async()=>{
+    if(!ready||fresh||unlockBusy||!preparedBiometric?.saved||!overlay.isConnected)return;
+    unlockBusy=true;button.disabled=true;if(bioButton)bioButton.disabled=true;
+    message('Confirm your fingerprint on this phone. Cancel to use your passphrase.');
+    let pass:string|null=null;
+    try{pass=await preparedBiometric.unlock();}
+    catch(err){if(overlay.isConnected)message(`Fingerprint unlock failed: ${syncError(err)} Use your passphrase or try again.`);}
+    finally{unlockBusy=false;if(overlay.isConnected){button.disabled=false;if(bioButton)bioButton.disabled=false;}}
+    if(pass!==null&&overlay.isConnected){
+      if(document.hidden||passInput.value){
+        message('Your passphrase entry was kept. Continue manually, or tap fingerprint to try again.');return;
+      }
       passInput.value=pass;
-      // Run the exact manual decrypt/restore/conflict pipeline after this
-      // click handler releases its prompt guard.
-      window.setTimeout(()=>form.requestSubmit(button),0);
-    }catch(err){passInput.value='';message(`Biometric unlock failed: ${syncError(err)} Use your passphrase.`);}
-    finally{unlockBusy=false;}
-  });
-  overlay.querySelector<HTMLButtonElement>('#sync-biometric-forget')?.addEventListener('click',async()=>{
-    if(unlockBusy||!window.confirm('Remove the saved private-sync biometric unlock from this phone? Your manual passphrase will still work.'))return;
+      // Reuse the exact manual decrypt/restore/conflict pipeline. A fingerprint
+      // alone never opens originals or writes a ritual receipt.
+      form.requestSubmit(button);
+    }
+  };
+  document.addEventListener('visibilitychange',tryAuto);
+  window.addEventListener('focus',tryAuto);
+  bioButton?.addEventListener('click',()=>{autoAttempted=true;stopAuto();void runBiometric();});
+  forgetButton?.addEventListener('click',async()=>{
+    if(unlockBusy||!window.confirm('Remove the saved fingerprint unlock from this phone? Your manual passphrase will still work.'))return;
     try{await forgetBiometricSyncUnlock();
-      overlay.querySelector<HTMLButtonElement>('#sync-biometric-unlock')!.hidden=true;
-      overlay.querySelector<HTMLButtonElement>('#sync-biometric-forget')!.hidden=true;
-      message('Saved biometric unlock removed; enter your private sync passphrase.');
+      autoAttempted=true;stopAuto();preparedBiometric=null;
+      if(bioButton)bioButton.hidden=true;
+      if(forgetButton)forgetButton.hidden=true;
+      delete overlay.dataset.hasBiometric;
+      message('Saved fingerprint unlock removed. Use your private-sync passphrase.');
     }catch(err){message(syncError(err));}
   });
   void (async()=>{
     if (!client) throw new Error('No online account');
-    const {data,error}=await client.auth.getUser();if(error||!data.user)throw new Error('Account could not be verified online');
-    userId=data.user.id;
+    if(Capacitor.getPlatform()==='android'){
+      preparedBiometric=await prepareBiometricSyncUnlock();
+      userId=preparedBiometric.accountId;
+    }else{
+      const {data,error}=await client.auth.getUser();
+      if(error||!data.user)throw new Error('Account could not be verified online');
+      userId=data.user.id;
+    }
     const owner=localStorage.getItem(OWNER);
     if(owner && owner!==userId) throw new Error('This device has original-app data from another account. Do not mix accounts on the same local storage.');
     const rows=await getRows();fresh=rows.size===0;repeat.hidden=!fresh;
     passInput.enterKeyHint=fresh?'next':'go';
+    if(!overlay.isConnected){stopAuto();return;}
     ready=true;button.disabled=false;
-    if(Capacitor.getPlatform()==='android' && !fresh){
-      const saved=await hasBiometricSyncUnlock().catch(()=>false);
-      const unlock=overlay.querySelector<HTMLButtonElement>('#sync-biometric-unlock');
-      const forget=overlay.querySelector<HTMLButtonElement>('#sync-biometric-forget');
-      if(unlock)unlock.hidden=!saved;
-      if(forget)forget.hidden=!saved;
-    }
-    if(fresh) message('First device: choose a NEW passphrase and save it securely.');
-  })().catch(e=>{button.disabled=true;message(`Cannot unlock sync: ${syncError(e)}`);});
+    message('');
+    if(preparedBiometric?.saved&&!fresh){
+      overlay.dataset.hasBiometric='true';
+      if(bioButton)bioButton.hidden=false;
+      if(forgetButton)forgetButton.hidden=false;
+      tryAuto();
+    }else stopAuto();
+    if(fresh) message('First device: choose a new private-sync passphrase and keep it safe.');
+  })().catch(e=>{stopAuto();button.disabled=true;message(`Cannot unlock sync: ${syncError(e)}`);});
   form.addEventListener('submit',async event=>{
     event.preventDefault(); // Never navigate/reload, including a second Enter while busy.
     if(!ready||unlockBusy||!userId)return;
     const pass=passInput.value;
     if(pass.length<12) {message('Use a passphrase of at least 12 characters.');return;}
     if(fresh && pass!==repeatInput.value){message('Passphrases do not match.');return;}
+    autoAttempted=true;stopAuto();
     unlockBusy=true;button.disabled=true;message('Checking your encrypted data…');
     const proposed=new PrivateCipher(pass);
     try {
@@ -765,7 +802,7 @@ export function setupEncryptedSync(continueIntoSabha:()=>void):void {
       await restoreLocalVault(userId,proposed,localStorage);
       cipher=proposed;
       await syncOriginals();
-      if(conflict.length) {overlay.remove();reviewSyncConflicts(()=>{localStorage.setItem(OWNER,userId);attach();continueIntoSabha();});return;}
+      if(conflict.length) {stopAuto();overlay.remove();reviewSyncConflicts(()=>{localStorage.setItem(OWNER,userId);attach();continueIntoSabha();});return;}
       if(status.startsWith('Sync paused:')) throw new Error(status);
       localStorage.setItem(OWNER,userId);
       let saveWarning='';
@@ -774,7 +811,7 @@ export function setupEncryptedSync(continueIntoSabha:()=>void):void {
         catch(err){saveWarning=`Private sync opened, but biometric saving failed: ${syncError(err)} Use your passphrase next time.`;}
       }
       passInput.value='';repeatInput.value='';
-      overlay.remove();attach();continueIntoSabha();
+      stopAuto();overlay.remove();attach();continueIntoSabha();
       if(saveWarning)window.alert(saveWarning);
     } catch(e) { proposed.clear();cipher=null;passInput.value='';repeatInput.value='';message(syncError(e)); }
     finally {unlockBusy=false;if(overlay.isConnected)button.disabled=false;}

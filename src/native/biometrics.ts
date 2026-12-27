@@ -85,6 +85,35 @@ export async function hasBiometricSyncUnlock():Promise<boolean>{
  const id=await account();
  return (await vault.availability({account:id})).saved===true;
 }
+/** Verify the account online ONCE as the sync screen opens. Keep the local
+ * vault check near that result, then reuse this verified account for the
+ * immediate biometric prompt instead of making two more network round trips.
+ * A changed/signed-out session is still rejected just before the prompt. */
+export async function prepareBiometricSyncUnlock():Promise<{
+ accountId:string;saved:boolean;unlock:()=>Promise<string>;
+}>{
+ const id=await account();
+ let saved=false;
+ try{saved=(await vault.availability({account:id})).saved===true;}
+ catch{/* a missing/old native vault must never block the manual passphrase */}
+ return {accountId:id,saved,unlock:async()=>{
+   if(!saved)throw new Error('No saved fingerprint unlock. Use your passphrase.');
+   if(!client)throw new Error('Account service unavailable.');
+   const sameSession=async()=>{
+     const {data,error}=await client!.auth.getSession();
+     if(error||data.session?.user?.id!==id)
+       throw new Error('Sign in again before opening this phone’s saved unlock.');
+   };
+   await sameSession();
+   const opened=await vault.unlock({account:id});
+   // A sign-out/account switch while the Android prompt was open must not
+   // hand the recovered passphrase to the old screen's decrypt pipeline.
+   await sameSession();
+   if(typeof opened.passphrase!=='string'||opened.passphrase.length<12)
+     throw new Error('Private-sync unlock failed. Use your passphrase.');
+   return opened.passphrase;
+ }};
+}
 // This is an opt-in, DEVICE-ONLY unlock of the owner's encrypted private-sync
 // passphrase, not a ritual punch and not proof of a Google-attested key. The
 // authenticated online account still has to be checked before opening the

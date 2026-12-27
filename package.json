@@ -13,6 +13,7 @@
     "test:originals:browser": "node test/integration-four-originals.mjs",
     "test:diary:browser": "node test/integration-diary-writing.mjs",
     "test:ritual:browser": "node test/integration-login-same-qr.mjs && node test/integration-account-wide-qr.mjs",
+    "test:login:browser": "node test/integration-auto-sync-unlock.mjs",
     "test:signout:browser": "node test/integration-signout-four-originals.mjs && node test/integration-signout-race.mjs && node test/integration-two-tab-signout.mjs && node test/integration-night-safe-signout.mjs && node test/integration-production-logout.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

@@ -1,0 +1,16 @@
+{
+  "package": "app.sabha.personal",
+  "version": "1.22.3",
+  "versionCode": 1022003,
+  "changelog": "TEST login refresh: calmer, responsive account and private-sync screens with lighter touch focus. If fingerprint private-sync unlock was saved on this phone, it is offered automatically once when the unlock screen opens after account verification; cancellation keeps the manual passphrase and an explicit retry. Your originals, saved passphrase and QR punch remain available. Server-verified biometric punch enrollment is a separate issue and is not fixed here.",
+  "arm64_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.3/sabha-arm64-v8a.apk",
+  "arm32_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.3/sabha-armeabi-v7a.apk",
+  "sha256": {
+    "arm64-v8a": "79c56efc90143eeefd90e3bae779453964ad8edc5a2be93579e667b23a38407c",
+    "armeabi-v7a": "79c56efc90143eeefd90e3bae779453964ad8edc5a2be93579e667b23a38407c"
+  },
+  "size": {
+    "arm64-v8a": 4958311,
+    "armeabi-v7a": 4958311
+  }
+}
