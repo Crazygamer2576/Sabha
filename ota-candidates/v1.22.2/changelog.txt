@@ -1,0 +1,1 @@
+Private-sync fingerprint unlock TEST fix: accept an already saved 12-character private-sync passphrase (AES-GCM ciphertext is 28 bytes). This is a native-only correction; your existing phone-only saved unlock and app data should remain. Manual private-sync passphrase and QR punch remain available. Server-verified biometric punch enrollment is not fixed by this release.

@@ -67,7 +67,7 @@ jobs:
           # candidate merely because its own untrusted metadata matches it.
           case "$SABHA_TAG" in
             v1.22.0) expected_site='6f03bd84984d798d2c1af70f82e29d273997051f52fcddfaf54c4fdbb0d84e42' ;;
-            v1.22.1) expected_site='ed0164107ace9b5f9ec5a86be44cfd6f052546cd5b163af2e447eefaa44484e4' ;;
+            v1.22.1|v1.22.2) expected_site='ed0164107ace9b5f9ec5a86be44cfd6f052546cd5b163af2e447eefaa44484e4' ;;
             *) echo 'No independently reviewed web-asset baseline for this prebuilt tag.' >&2; exit 1 ;;
           esac
           python3 - "$dir" "$expected_site" <<'PY'

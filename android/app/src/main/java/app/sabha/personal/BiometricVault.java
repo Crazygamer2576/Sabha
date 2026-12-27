@@ -37,6 +37,12 @@ public final class BiometricVault extends Plugin {
     }
     private android.content.SharedPreferences prefs(){return getContext().getSharedPreferences("sabha-biometric-sync-v1",0);}
     private static KeyStore keystore() throws Exception {KeyStore k=KeyStore.getInstance("AndroidKeyStore");k.load(null);return k;}
+    // AES-GCM appends a 16-byte authentication tag. A valid minimum-length
+    // 12-byte UTF-8 passphrase therefore produces 28 bytes, not 29. This
+    // check must accept ciphertexts saved by the previous installed build.
+    static boolean validStoredCiphertext(byte[] iv,byte[] encrypted){
+        return iv!=null&&iv.length==12&&encrypted!=null&&encrypted.length>=28&&encrypted.length<=8192;
+    }
     private BiometricPrompt prompt(String title,android.content.DialogInterface.OnClickListener cancel){
         return new BiometricPrompt.Builder(getActivity()).setTitle(title)
             .setSubtitle("Strong biometric only; the private sync passphrase remains on this phone")
@@ -105,7 +111,7 @@ public final class BiometricVault extends Plugin {
             String a=alias(call.getString("account")),stored=prefs().getString(a,null);
             if(stored==null||!stored.matches("^[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$"))throw new IllegalStateException("No saved biometric unlock; use your passphrase.");
             String[] parts=stored.split(":",-1);byte[] iv=Base64.decode(parts[0],Base64.DEFAULT),encrypted=Base64.decode(parts[1],Base64.DEFAULT);
-            if(iv.length!=12||encrypted.length<29||encrypted.length>8192)throw new IllegalStateException("Invalid stored unlock; use your passphrase.");
+            if(!validStoredCiphertext(iv,encrypted))throw new IllegalStateException("Invalid stored unlock; use your passphrase.");
             SecretKey key=(SecretKey)keystore().getKey(a,null);
             if(key==null)throw new IllegalStateException("Biometric key was invalidated; use your passphrase.");
             Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key,new GCMParameterSpec(128,iv));
