@@ -1,0 +1,16 @@
+{
+  "package": "app.sabha.personal",
+  "version": "1.22.4",
+  "versionCode": 1022004,
+  "changelog": "TEST visual refresh: relaxed, system-font login and private-sync screens with softer Material-inspired colours and rounded controls. A new Android update download sheet shows clear progress, verification status and Cancel; APK checksum, package, signer and final Android installation approval remain required. Because the download sheet is native, installing this update still shows the old progress once; the new sheet is used on subsequent updates. Saved data, QR punch and manual private-sync passphrase stay available. Server-verified biometric punch enrollment remains a separate issue.",
+  "arm64_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.4/sabha-arm64-v8a.apk",
+  "arm32_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.4/sabha-armeabi-v7a.apk",
+  "sha256": {
+    "arm64-v8a": "46721bb7952c5ddbdc3aa037c0c5adb7f22712cc76ad3881542c11489ab98f7e",
+    "armeabi-v7a": "46721bb7952c5ddbdc3aa037c0c5adb7f22712cc76ad3881542c11489ab98f7e"
+  },
+  "size": {
+    "arm64-v8a": 4964015,
+    "armeabi-v7a": 4964015
+  }
+}

@@ -9,7 +9,14 @@ import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.Window;
+import android.widget.Button;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import androidx.core.content.FileProvider;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -235,29 +242,49 @@ final class GitHubApkUpdate {
                 .setPositiveButton("OK",null).show();
         }
     }
+    /** A soft, legible progress sheet, not a constantly changing dialog title.
+     * Only presentation changes: stage() still verifies SHA-256, package and
+     * installed signer, and Android still asks permission before installation. */
     private static void download(Activity activity,Feed feed,Asset asset){
         AtomicBoolean cancelled=new AtomicBoolean(false);
-        ProgressBar bar=new ProgressBar(activity,null,android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(100);bar.setProgress(0);bar.setPadding(32,24,32,24);
-        AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("Downloading Sabha "+feed.version)
-            .setView(bar).setNegativeButton("Cancel",(d,w)->cancelled.set(true)).create();
-        dialog.setOnCancelListener(d->cancelled.set(true));dialog.show();
+        View content=LayoutInflater.from(activity).inflate(R.layout.sabha_update_download,null);
+        ProgressBar bar=content.findViewById(R.id.sabha_update_bar);
+        TextView version=content.findViewById(R.id.sabha_update_version);
+        TextView status=content.findViewById(R.id.sabha_update_status);
+        TextView value=content.findViewById(R.id.sabha_update_percent);
+        Button cancel=content.findViewById(R.id.sabha_update_cancel);
+        version.setText(String.format(Locale.ROOT,"Version %s · %.1f MB",feed.version,asset.size/1048576.0));
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        AlertDialog dialog=new AlertDialog.Builder(activity).setView(content).create();
+        cancel.setOnClickListener(v->{cancelled.set(true);dialog.dismiss();});
+        dialog.setOnCancelListener(d->cancelled.set(true));
+        dialog.show();
+        Window window=dialog.getWindow();
+        if(window!=null)window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         new Thread(()->{
             try{
                 File apk=stage(activity,feed,asset,new Progress(){
                     public void report(int percent){activity.runOnUiThread(()->{
-                        if(dialog.isShowing()){
-                            bar.setProgress(percent);
-                            dialog.setTitle("Downloading Sabha "+feed.version+" · "+percent+"%");
-                        }
+                        if(!dialog.isShowing()||cancelled.get())return;
+                        int shown=Math.max(0,Math.min(100,percent));
+                        if(Build.VERSION.SDK_INT>=24)bar.setProgress(shown,true);
+                        else bar.setProgress(shown);
+                        value.setText(String.format(Locale.ROOT,"%d%%",shown));
+                        String phase=shown>=100?"Checking your download…":"Downloading your update…";
+                        if(!phase.contentEquals(status.getText()))status.setText(phase);
                     });}
                     public boolean cancelled(){return cancelled.get();}
                 });
                 if(cancelled.get())return;
-                onUi(activity,()->{dialog.dismiss();install(activity,apk);});
+                onUi(activity,()->{
+                    // Cancellation may happen after the worker finishes but
+                    // before its installer handoff reaches the UI thread.
+                    if(cancelled.get())return;
+                    dialog.dismiss();install(activity,apk);
+                });
             }catch(Exception error){
                 if(cancelled.get())return;
-                onUi(activity,()->{dialog.dismiss();new AlertDialog.Builder(activity)
+                onUi(activity,()->{if(cancelled.get())return;dialog.dismiss();new AlertDialog.Builder(activity)
                     .setTitle("Update not installed")
                     .setMessage("Download or APK verification failed. The installed Sabha app and its data are unchanged.")
                     .setPositiveButton("OK",null).show();});

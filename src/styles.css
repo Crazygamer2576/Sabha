@@ -889,3 +889,85 @@ body.ritual-gated .app { visibility:hidden; }
    hiding the keyboard focus ring on any gated screen. */
 .ritual-gate button{-webkit-tap-highlight-color:transparent}
 .ritual-gate button:focus:not(:focus-visible){outline:none}
+
+/* Friendly, modern account entry: use the phone's native sans-serif instead
+   of Sabha's ceremonial display lettering for the form. Keep the Devanagari
+   mark as identity, not as the typeface for everything on the gate. */
+.ritual-layout-login,
+.sync-unlock-entry{--login-type:system-ui,-apple-system,'Segoe UI',sans-serif}
+.ritual-layout-login .ritual-panel,
+.ritual-layout-login .ritual-scene,
+.sync-unlock-entry .sync-unlock-card{font-family:var(--login-type)}
+.ritual-layout-login{border-color:rgba(213,188,247,.22);border-radius:28px;background:#211c26}
+.ritual-layout-login .ritual-scene{
+  background:radial-gradient(circle at 38% 52%,rgba(221,185,248,.15),transparent 44%),
+    linear-gradient(160deg,#47364f 0%,#2b2638 75%,#252332 100%);border-color:rgba(219,193,242,.16)}
+.ritual-layout-login .ritual-scene:after{display:none}
+.ritual-layout-login .ritual-login-scene{display:flex;flex-direction:column;align-items:center;gap:20px}
+.ritual-layout-login .ritual-login-orbit{width:min(56%,205px);aspect-ratio:1;border-radius:50%;
+  display:grid;place-items:center;background:radial-gradient(circle at 38% 34%,#f6d8df,#d7bfea 60%,#a698c8);
+  box-shadow:0 0 0 23px rgba(216,190,246,.07),0 0 0 49px rgba(216,190,246,.035),0 24px 60px rgba(16,13,23,.18)}
+.ritual-layout-login .ritual-login-orbit span{font:normal 76px/1 var(--login-type);color:#54436d}
+.ritual-layout-login .ritual-login-scene p{font:500 clamp(19px,2vw,24px)/1.35 var(--login-type);
+  color:#f2e2ef;text-align:center;letter-spacing:-.025em}
+.ritual-layout-login .ritual-login-foot{display:block;padding:0;font:500 13px/1.5 var(--login-type);
+  letter-spacing:0;color:#d8c7e4}
+.ritual-layout-login .ritual-panel{background:#231e2a}
+.ritual-layout-login .ritual-label{font:500 13px/1.4 var(--login-type);letter-spacing:0;color:#cfbde5}
+.ritual-layout-login .ritual-label span:last-child{font:500 11px/1.4 var(--login-type);letter-spacing:.035em;color:#bba9cb}
+.ritual-layout-login .ritual-login-copy h1{font:600 clamp(32px,4vw,43px)/1.14 var(--login-type);
+  letter-spacing:-.045em;color:#f8effa;margin:30px 0 10px}
+.ritual-layout-login .ritual-login-copy p{font:400 15px/1.55 var(--login-type);color:#d7cbdb}
+.ritual-layout-login .ritual-panel label{font:500 14px/1.4 var(--login-type);
+  letter-spacing:0;color:#e6dae8;margin-bottom:18px}
+.ritual-layout-login .ritual-panel input{border-radius:16px;background:#332b3a;
+  border:1px solid #776980;color:#fff9ff;font:400 16px/1.4 var(--login-type)}
+.ritual-layout-login .ritual-panel input:focus{border-color:#d8bfff;
+  box-shadow:0 0 0 3px rgba(216,191,255,.21)}
+.ritual-layout-login .ritual-actions button{border-radius:999px;background:#d8c2f2;border-color:#d8c2f2;
+  color:#30233c;font:650 15px/1.3 var(--login-type);box-shadow:0 5px 18px rgba(25,16,39,.16)}
+.ritual-layout-login .ritual-actions button:hover:not(:disabled){background:#e4d3f8}
+.ritual-layout-login .ritual-login-links a,
+.ritual-layout-login .ritual-login-links button{font:550 13px/1.4 var(--login-type);color:#d8c2f2}
+.ritual-layout-login .ritual-panel>small{font:400 12px/1.5 var(--login-type);color:#ae9eaf}
+.ritual-layout-login .ritual-panel .ritual-error{font-family:var(--login-type)}
+.ritual-layout-login .ritual-update-check{margin-top:18px;border-color:rgba(216,191,255,.17)}
+.ritual-layout-login .ritual-update-check .update-installed,
+.ritual-layout-login .ritual-update-check .update-feedback{font:400 12px/1.5 var(--login-type);color:#bcaec1}
+.ritual-layout-login .ritual-panel .ritual-update-check button{border-radius:999px;
+  border-color:rgba(216,191,255,.45);color:#dfc9f6;letter-spacing:0;
+  font:550 13px/1.3 var(--login-type)}
+.ritual-layout-login button:focus-visible,.ritual-layout-login a:focus-visible{outline-color:#e3ceff}
+.sync-unlock-entry{background:linear-gradient(155deg,#211d2a,#30283b)}
+.sync-unlock-entry .sync-unlock-card{background:#25212d;border-color:rgba(214,191,241,.29);border-radius:28px}
+.sync-unlock-entry .sync-unlock-card h1{font:600 clamp(30px,5vw,38px)/1.15 var(--login-type);
+  letter-spacing:-.04em;color:#f7eff9}
+.sync-unlock-entry .sync-unlock-card .sync-eyebrow{font:550 13px/1.3 var(--login-type);letter-spacing:0;color:#d9c4f1}
+.sync-unlock-entry .sync-unlock-card .sync-intro,
+.sync-unlock-entry .sync-unlock-card .sync-manual label,
+.sync-unlock-entry .sync-unlock-card .sync-remember,
+.sync-unlock-entry .sync-unlock-card .sync-manual-heading,
+.sync-unlock-entry .sync-unlock-card .sync-error,
+.sync-unlock-entry .sync-unlock-card>small{font-family:var(--login-type)}
+.sync-unlock-entry .sync-unlock-card .sync-manual{border-color:rgba(216,191,255,.2)}
+.sync-unlock-entry .sync-unlock-card .sync-manual-heading{letter-spacing:0;color:#d8bff0}
+.sync-unlock-entry .sync-unlock-card .sync-manual input[type=password]{background:#342d3b;
+  border-color:#796b82;border-radius:16px;font-family:var(--login-type)}
+.sync-unlock-entry .sync-unlock-card .sync-manual input[type=password]:focus{border-color:#d8bfff;
+  box-shadow:0 0 0 3px rgba(216,191,255,.21)}
+.sync-unlock-entry .sync-unlock-card .sync-remember input[type=checkbox]{accent-color:#d8c2f2}
+.sync-unlock-entry .sync-unlock-card button{border-radius:999px;font-family:var(--login-type)}
+.sync-unlock-entry .sync-unlock-card #sync-biometric-unlock,
+.sync-unlock-entry .sync-unlock-card #sync-unlock-button{background:#d8c2f2;color:#30233c;border-color:#d8c2f2}
+.sync-unlock-entry[data-has-biometric="true"] #sync-unlock-button{background:transparent;color:#e4d2f5;
+  border-color:rgba(216,191,255,.55)}
+.sync-unlock-entry .sync-unlock-card .sync-quiet-actions button{color:#e4d2f5}
+.sync-unlock-entry .sync-unlock-card>small{border-color:rgba(216,191,255,.17)}
+@media(max-width:500px){
+  .ritual-layout-login{border-radius:0;background:#231e2a}
+  .ritual-layout-login .ritual-scene{background:transparent}
+  .ritual-layout-login .ritual-panel{background:transparent}
+  .ritual-layout-login .ritual-login-scene,.ritual-layout-login .ritual-login-foot{display:none}
+  .sync-unlock-entry{background:#25212d}
+  .sync-unlock-entry .sync-unlock-card{border-radius:0}
+}

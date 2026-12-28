@@ -670,7 +670,7 @@ export function setupEncryptedSync(continueIntoSabha:()=>void):void {
   // If returning to the same live session, keep the in-memory passphrase only.
   if (cipher && userId) {continueIntoSabha();return;}
   const overlay=document.createElement('div');overlay.className='sync-unlock sync-unlock-entry';
-  overlay.innerHTML=`<div class="sync-unlock-card" data-sync-biometric-policy="device-local-v1" role="dialog" aria-modal="true" aria-labelledby="sync-unlock-heading"><span class="sync-eyebrow">SABHA · PRIVATE SYNC</span>
+  overlay.innerHTML=`<div class="sync-unlock-card" data-sync-biometric-policy="device-local-v1" role="dialog" aria-modal="true" aria-labelledby="sync-unlock-heading"><span class="sync-eyebrow">Private sync</span>
     <h1 id="sync-unlock-heading">Unlock your space.</h1><p class="sync-intro">Your originals stay encrypted. Unlock with this phone or use your private-sync passphrase.</p>
     ${Capacitor.getPlatform()==='android'?'<button id="sync-biometric-unlock" type="button" hidden>Unlock with fingerprint</button>':''}
     <div class="sync-manual"><span class="sync-manual-heading">Private-sync passphrase</span>
