@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
+    android:padding="23dp"
     android:background="@drawable/sabha_update_sheet">
 
     <LinearLayout
@@ -12,91 +12,114 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
         <TextView
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="49dp"
+            android:layout_height="49dp"
             android:background="@drawable/sabha_update_badge"
             android:gravity="center"
             android:text="↓"
             android:importantForAccessibility="no"
-            android:textColor="#58416F"
-            android:textSize="29sp" />
+            android:textColor="#733F34"
+            android:textSize="27sp" />
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="15dp"
             android:layout_weight="1"
             android:orientation="vertical">
             <TextView
+                android:id="@+id/sabha_update_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Updating Sabha"
-                android:textColor="#32263D"
-                android:textSize="21sp" />
+                android:textColor="#332524"
+                android:textSize="22sp" />
             <TextView
                 android:id="@+id/sabha_update_version"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif"
-                android:textColor="#6F6177"
-                android:textSize="14sp" />
+                android:textColor="#78675F"
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="23dp"
+        android:background="#DBC5AE" />
 
     <TextView
         android:id="@+id/sabha_update_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
+        android:layout_marginTop="22dp"
         android:fontFamily="sans-serif"
         android:text="Preparing your update…"
-        android:textColor="#55475E"
+        android:textColor="#5B4942"
         android:textSize="15sp" />
 
     <TextView
         android:id="@+id/sabha_update_percent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="4dp"
         android:fontFamily="sans-serif-medium"
         android:gravity="start"
         android:text="0%"
-        android:textColor="#372843"
-        android:textSize="34sp" />
+        android:textColor="#3D2927"
+        android:textSize="44sp" />
 
     <ProgressBar
         android:id="@+id/sabha_update_bar"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
-        android:layout_marginTop="14dp"
+        android:layout_height="10dp"
+        android:layout_marginTop="16dp"
         android:max="100"
         android:progress="0"
         android:progressDrawable="@drawable/sabha_update_progress" />
 
     <TextView
+        android:id="@+id/sabha_update_notice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="18dp"
         android:fontFamily="sans-serif"
-        android:text="We check the file and signer before Android asks to install. Your data stays here."
-        android:textColor="#716576"
+        android:text="We check the file and signer before Android asks to install. Your app data stays here."
+        android:textColor="#64544B"
         android:textSize="13sp" />
 
-    <Button
-        android:id="@+id/sabha_update_cancel"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_gravity="end"
-        android:layout_marginTop="18dp"
-        android:background="@drawable/sabha_update_cancel"
-        android:fontFamily="sans-serif-medium"
-        android:minWidth="100dp"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:text="Cancel"
-        android:textAllCaps="false"
-        android:textColor="#4D3863"
-        android:textSize="14sp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="23dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/sabha_update_next_step"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif"
+            android:text="File check comes next"
+            android:textColor="#7B685E"
+            android:textSize="12sp" />
+        <Button
+            android:id="@+id/sabha_update_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="45dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/sabha_update_cancel"
+            android:fontFamily="sans-serif-medium"
+            android:minWidth="86dp"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp"
+            android:text="Cancel"
+            android:textAllCaps="false"
+            android:textColor="#52392C"
+            android:textSize="14sp" />
+    </LinearLayout>
 </LinearLayout>

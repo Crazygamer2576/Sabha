@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="23dp"
+    android:background="@drawable/sabha_update_sheet">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            android:layout_width="49dp"
+            android:layout_height="49dp"
+            android:background="@drawable/sabha_update_badge"
+            android:gravity="center"
+            android:text="✦"
+            android:importantForAccessibility="no"
+            android:textColor="#744238"
+            android:textSize="27sp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="15dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/sabha_offer_eyebrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Update available"
+                android:textColor="#865947"
+                android:textSize="12sp" />
+            <TextView
+                android:id="@+id/sabha_offer_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="What’s changed"
+                android:textColor="#332524"
+                android:textSize="24sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/sabha_offer_version"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textColor="#78675F"
+        android:textSize="13sp" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="17dp"
+        android:background="#DBC5AE" />
+
+    <!-- Real release notes are plain text from the pinned update feed, never
+         sample design copy. Scroll so long notes cannot hide consent actions. -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="196dp"
+        android:layout_marginTop="10dp"
+        android:fillViewport="false"
+        android:fadeScrollbars="true">
+        <TextView
+            android:id="@+id/sabha_offer_notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:paddingBottom="6dp"
+            android:textColor="#3B2926"
+            android:textSize="14sp"
+            android:lineSpacingExtra="5dp" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/sabha_offer_safety"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Android will ask before installing. Your saved app data stays on this device."
+        android:textColor="#68574C"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="19dp"
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/sabha_offer_later"
+            android:layout_width="0dp"
+            android:layout_height="47dp"
+            android:layout_weight="1"
+            android:background="@drawable/sabha_update_later"
+            android:text="Later"
+            android:textAllCaps="false"
+            android:textColor="#644737"
+            android:textSize="14sp" />
+        <Button
+            android:id="@+id/sabha_offer_update"
+            android:layout_width="0dp"
+            android:layout_height="47dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/sabha_update_primary"
+            android:text="Update"
+            android:textAllCaps="false"
+            android:textColor="#33231E"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

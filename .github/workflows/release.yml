@@ -1,4 +1,4 @@
-name: Sabha Android APK test release
+name: Sabha Android APK release
 
 on:
   push:
@@ -12,7 +12,7 @@ jobs:
   android-release:
     runs-on: ubuntu-24.04
     # Tag pushes only. Protect who may push v* tags and who may edit this
-    # workflow: those permissions effectively control the test APK signing key.
+    # workflow: those permissions effectively control the APK signing key.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,7 +45,7 @@ jobs:
           echo "SABHA_TAG=$TAG" >> "$GITHUB_ENV"
           echo "SABHA_CODE=$CODE" >> "$GITHUB_ENV"
           echo "SABHA_NAME=${TAG#v}" >> "$GITHUB_ENV"
-      - name: Select reviewed test candidate or fully automated signed build
+      - name: Select reviewed legacy candidate or fully automated signed build
         id: mode
         shell: bash
         run: |
@@ -55,7 +55,7 @@ jobs:
           else
             echo 'prebuilt=false' >> "$GITHUB_OUTPUT"
           fi
-      - name: Verify and stage locally signed prebuilt TEST APKs (no CI secrets)
+      - name: Verify and stage locally signed legacy APKs (no CI secrets)
         if: steps.mode.outputs.prebuilt == 'true'
         shell: bash
         run: |
@@ -70,6 +70,7 @@ jobs:
             v1.22.1|v1.22.2) expected_site='ed0164107ace9b5f9ec5a86be44cfd6f052546cd5b163af2e447eefaa44484e4' ;;
             v1.22.3) expected_site='b96bdf844acc06286f1448db26f017eb1aa5834a0d9d0ee8fd891823894b138c' ;;
             v1.22.4) expected_site='5d9ef12e221fefa9f157e7f2557928f2909d9573e839e7b93fb0bee281c9c181' ;;
+            v1.22.5) expected_site='b62809107f7a44cad91ed41f7bfdea11994dabc659f93582b0f13b870ed09e21' ;;
             *) echo 'No independently reviewed web-asset baseline for this prebuilt tag.' >&2; exit 1 ;;
           esac
           python3 - "$dir" "$expected_site" <<'PY'
@@ -82,9 +83,10 @@ jobs:
                   inventory = ''.join(f'{n}\t{hashlib.sha256(apk.read(n)).hexdigest()}\n'
                                       for n in names)
                   digest = hashlib.sha256(inventory.encode()).hexdigest()
-                  if len(names) != 15 or digest != expected:
-                      raise SystemExit(f'{abi}: packaged website differs from the audited v23 baseline')
-          print('Both packaged websites match the installed v23 baseline.')
+                  expected_count = 23 if sys.argv[1].endswith('v1.22.5') else 15
+                  if len(names) != expected_count or digest != expected:
+                      raise SystemExit(f'{abi}: packaged website differs from the independently reviewed baseline')
+          print('Both packaged websites match the independently reviewed baseline.')
           PY
           for abi in arm64-v8a armeabi-v7a; do
             apk="$dir/sabha-$abi.apk"
@@ -130,7 +132,7 @@ jobs:
           npm run android:sync
           npm run audit:site
           (cd android && bash ./gradlew --no-daemon :app:testDebugUnitTest)
-      - name: Build split APKs with the existing v22 TEST signer
+      - name: Build split APKs with the installed update-compatible signer
         if: steps.mode.outputs.prebuilt != 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -160,26 +162,26 @@ jobs:
             test -s "$src"
             cp "$src" "$dst"
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$dst" > "$RUNNER_TEMP/sabha-cert.txt"
-            # Deliberately TEST-only: reject a new key that would break an
-            # in-place update over the v22 candidate. Still verify the Poco's
-            # installed signer independently before activating the feed.
+            # Reject a new key that would break in-place updates over existing
+            # installations. The stable channel uses the SAME signer.
             grep -iq '3eec32546ebbb9fb318bc6d71190d9bd2c65b8daac00a3595ca6aa44ff6e9978' "$RUNNER_TEMP/sabha-cert.txt"
             "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$dst" > "$RUNNER_TEMP/sabha-package.txt"
             grep -Fq "name='app.sabha.personal' versionCode='$SABHA_CODE' versionName='$SABHA_NAME'" "$RUNNER_TEMP/sabha-package.txt"
           done
-          # Release notes for this tag, bounded again by the manifest writer.
-          PREVIOUS="$(git describe --tags --abbrev=0 "${SABHA_TAG}^" 2>/dev/null || true)"
-          if [[ -n "$PREVIOUS" ]]; then
-            git log -n 30 --format='- %s' "$PREVIOUS..$SABHA_TAG" > release/changelog.txt
-          else
-            printf 'Sabha %s Android test update.\n' "$SABHA_NAME" > release/changelog.txt
-          fi
+          # A stable release must use reviewed notes, not commit titles or
+          # prototype text. Missing notes stop publication before manifest creation.
+          notes="release-notes/$SABHA_TAG.txt"
+          test -s "$notes" || { echo "Missing reviewed release notes: $notes" >&2; exit 1; }
+          cp "$notes" release/changelog.txt
+          test "$(wc -c < release/changelog.txt)" -le 2800 || {
+            echo 'Release notes exceed the feed limit' >&2; exit 1;
+          }
           node scripts/create-github-version.mjs release "$SABHA_TAG" "$GITHUB_REPOSITORY" "$SABHA_CODE"
           (cd release && sha256sum sabha-arm64-v8a.apk sabha-armeabi-v7a.apk version.json > SHA256SUMS)
-      - name: Publish public TEST release after successful validation
+      - name: Publish public stable release after successful validation
         uses: softprops/action-gh-release@v2
         with:
-          name: 'Sabha ${{ env.SABHA_TAG }} — TEST, NOT FINAL'
+          name: 'Sabha ${{ env.SABHA_TAG }}'
           body_path: release/changelog.txt
           draft: false
           prerelease: false

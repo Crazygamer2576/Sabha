@@ -50,6 +50,9 @@ const pass='ExactlyTwelve';
 try{
  await page.goto(origin);
  assert.equal(await page.locator('#ritual-login').isVisible(),true);
+ await page.evaluate(()=>document.fonts.ready);
+ assert.equal(await page.evaluate(()=>document.fonts.check('700 34px "Balsamiq Sans"')),true,'English login heading is bundled offline');
+ assert.match(await page.locator('.ritual-login-copy h1').evaluate(el=>getComputedStyle(el).fontFamily),/Balsamiq Sans/);
  if(process.env.SABHA_SCREENSHOTS)await page.screenshot({path:process.env.SABHA_SCREENSHOTS+'/login-mobile.png'});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'mobile login must not scroll sideways');
  await page.locator('#ritual-login input[name=email]').fill(user.email);
@@ -64,9 +67,73 @@ try{
  await page.locator('#sync-biometric-remember').check();
  await page.locator('#sync-unlock-button').click();
  await page.locator('.sabha-main').waitFor({timeout:30000});
+ await page.evaluate(()=>document.fonts.ready);
+ await page.waitForFunction(()=>{
+  const active=document.querySelector('.nav a[aria-current="page"]');
+  const label=active?.querySelector('.nav-name');
+  const indicator=document.querySelector('.nav-selection');
+  return document.querySelector('.nav.motion-ready') &&
+    [...document.querySelectorAll('.nav a .nav-name')].filter(el=>Number(getComputedStyle(el).opacity)>.99).length===1 &&
+    active?.getBoundingClientRect().width>90 && label?.getBoundingClientRect().width>29 &&
+    Math.abs(indicator.getBoundingClientRect().width-active.getBoundingClientRect().width)<2;
+ });
+ assert.equal(await page.evaluate(()=>document.fonts.check('600 28px "Space Grotesk"')),true,
+   'the squarer Home font is bundled offline');
+ assert.match(await page.locator('.sabha-score-line strong').evaluate(el=>getComputedStyle(el).fontFamily),/Space Grotesk/);
+ assert.match(await page.locator('.sabha-punch h2').evaluate(el=>getComputedStyle(el).fontFamily),/Space Grotesk/);
+ assert.match(await page.locator('.sabha-heading h1').evaluate(el=>getComputedStyle(el).fontFamily),/Yatra One/);
+ const navSpacing=await page.evaluate(()=>{
+  const bar=document.querySelector('.nav').getBoundingClientRect();
+  const links=[...document.querySelectorAll('.nav a')];
+  return {height:bar.height,width:bar.width,sideGap:bar.left,
+    visibleNames:links.filter(a=>getComputedStyle(a.querySelector('.nav-name')).opacity==='1').length,
+    activeName:document.querySelector('.nav a[aria-current="page"] .nav-name').textContent,
+    namedLinks:links.every(a=>!!a.getAttribute('aria-label')),
+    overflows:document.documentElement.scrollWidth>innerWidth};
+ });
+ assert.ok(navSpacing.height>=68 && navSpacing.width<390 && navSpacing.sideGap>=8 &&
+   navSpacing.visibleNames===1 && navSpacing.activeName==='Today' && navSpacing.namedLinks && !navSpacing.overflows,
+   `Home nav should float as a five-icon pill with only Today named: ${JSON.stringify(navSpacing)}`);
+ if(process.env.SABHA_SCREENSHOTS){
+  await page.screenshot({path:process.env.SABHA_SCREENSHOTS+'/home-mobile.png'});
+  await page.locator('.sabha-worlds').scrollIntoViewIfNeeded();
+  await page.screenshot({path:process.env.SABHA_SCREENSHOTS+'/home-spaces-mobile.png'});
+  await page.setViewportSize({width:1100,height:800});
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.screenshot({path:process.env.SABHA_SCREENSHOTS+'/home-desktop.png'});
+  await page.setViewportSize({width:390,height:760});
+ }
+ await page.setViewportSize({width:320,height:700});
+ await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+ const smallNav=await page.evaluate(()=>{
+  const bar=document.querySelector('.nav').getBoundingClientRect();
+  const links=[...document.querySelectorAll('.nav a')].map(el=>el.getBoundingClientRect());
+  const last=document.querySelector('.sabha-night-action').getBoundingClientRect();
+  return {pageWidth:document.documentElement.scrollWidth,viewport:innerWidth,
+    minLinkWidth:Math.min(...links.map(r=>r.width)),lastBottom:last.bottom,navTop:bar.top};
+ });
+ assert.ok(smallNav.pageWidth<=smallNav.viewport && smallNav.minLinkWidth>=44 && smallNav.lastBottom<=smallNav.navTop,
+   `Five destinations and the last Home action must remain reachable on narrow phones: ${JSON.stringify(smallNav)}`);
+ await page.setViewportSize({width:390,height:760});
  assert.equal(await page.evaluate(()=>window.__vaultSaved),true);
  assert.equal(await page.evaluate(()=>window.__promptCalls),0);
  assert.ok(rows.size>0,'a protected cloud row must exist on next opening');
+ const diaryNav=page.locator('.nav a[data-route="kahaani"]');
+ await diaryNav.click();
+ await page.locator('.nav[data-animating] a[data-motion-active][data-route="kahaani"]').waitFor({timeout:1000});
+ assert.equal(await page.locator('.nav').getAttribute('data-animating'),'','a normal Home tap starts a brief visible selection handoff');
+ await page.locator('.module-original .original-frame').waitFor({timeout:5000});
+ assert.equal(await page.locator('.nav').isVisible(),false,'original document remains full-screen');
+ await page.locator('.original-back').click();
+ await page.locator('.sabha-main').waitFor({timeout:5000});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.locator('.nav a[data-route="karm"]').click();
+ assert.equal(await page.locator('.nav').getAttribute('data-animating'),null,
+   'reduced motion must navigate without an animated delay');
+ await page.locator('.module-original .original-frame').waitFor({timeout:5000});
+ await page.locator('.original-back').click();
+ await page.locator('.sabha-main').waitFor({timeout:5000});
+ await page.emulateMedia({reducedMotion:'no-preference'});
  // First reopening cancels: one prompt, no re-prompt loop on focus/visibility,
  // and a working manual passphrase fallback.
  await page.evaluate(()=>localStorage.setItem('fixture-cancel','yes'));

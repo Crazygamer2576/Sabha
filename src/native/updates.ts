@@ -37,7 +37,7 @@ export function mountUpdateCheck(host:HTMLElement,compact=false):void {
   if(platform==='web'&&compact)return;
   const section=document.createElement('section');
   section.className=compact?'ritual-update-check':'card sabha-update-check';
-  section.innerHTML=`${compact?'':`<div class="eyebrow">SABHA · UPDATES</div>
+  section.innerHTML=`${compact?'':`<div class="eyebrow">Updates</div>
     <h2 class="sheet-title" style="margin:12px 0">Check for updates</h2>
     <p>Tap to look for a newer Sabha website/UI and native app version. Website updates are verified and staged for the next launch; this never reloads a draft. Native Android installation needs your approval. Downloads still use data.</p>`}
     <p class="update-installed" role="status" aria-live="polite"></p>

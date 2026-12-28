@@ -105,14 +105,14 @@ function draw(inner: string, scene: 'login' | 'morning' | 'night' | 'closed' = '
   const night = scene === 'night' || scene === 'closed';
   panel.innerHTML = `<div class="ritual-layout ritual-layout-${scene} ${night ? 'ritual-layout-night' : ''}">
     <section class="ritual-scene" aria-label="Sabha identity">
-      <div class="ritual-brand"><span class="ritual-seal">स</span><span>सभा<small>YOUR DAILY SYSTEM</small></span></div>
+      <div class="ritual-brand"><span class="ritual-seal">स</span><span>सभा<small>Your daily space</small></span></div>
       ${scene === 'login' ? `<div class="ritual-scene-center ritual-login-scene"><div class="ritual-login-orbit" aria-hidden="true"><span>✦</span></div>
-        <p>A little space for your day.</p></div><div class="ritual-scene-foot ritual-login-foot">Right where you left off.</div>` : `<div class="ritual-scene-center"><span class="ritual-kicker">${night ? 'THE DAY DRAWS TO A CLOSE' : 'THE FIRST PAGE OF THE DAY'}</span>
+        <p>A little space for your day.</p></div><div class="ritual-scene-foot ritual-login-foot">Right where you left off.</div>` : `<div class="ritual-scene-center"><span class="ritual-kicker">${night ? 'Time to wind down' : 'A fresh start'}</span>
         <div class="ritual-scene-title">${night ? 'आज का दिन<br><em>यहीं पूर्ण।</em>' : 'आज का पन्ना<br><em>तुम्हारे नाम।</em>'}</div>
         <p>${night ? 'The last promise of today is to rest.' : 'Show up. Turn the page. Begin.'}</p></div>
-      <div class="ritual-scene-foot"><span>ONE DAY · ONE PAGE</span><span>PRIVATE BY DESIGN</span></div>`}
+      <div class="ritual-scene-foot"><span>One day · one page</span><span>Private by design</span></div>`}
     </section>
-    <section class="ritual-panel"><div class="ritual-label"><span class="ritual-label-mark">${scene === 'login' ? 'Your account' : `01 / ${night ? 'WIND DOWN' : 'MORNING'}`}</span><span>सभा · SABHA</span></div>${inner}${import.meta.env.DEV ? '<p class="ritual-review-link"><a href="/review/morning-missed.html">Review the 07:30 / 08:30 no-QR rule ↗</a><small>Local mock only · not live account access</small></p>' : ''}</section>
+    <section class="ritual-panel"><div class="ritual-label"><span class="ritual-label-mark">${scene === 'login' ? 'Your account' : night ? 'Night check-out' : 'Morning check-in' }</span><span>${scene === 'login' ? 'One day · one page' : 'सभा · SABHA'}</span></div>${inner}${import.meta.env.DEV ? '<p class="ritual-review-link"><a href="/review/morning-missed.html">Review the 07:30 / 08:30 no-QR rule ↗</a><small>Local mock only · not live account access</small></p>' : ''}</section>
   </div>`;
   // Safe update checks remain reachable even when login or today's QR is
   // unavailable. This does not bypass the gate or expose saved originals.
@@ -123,7 +123,7 @@ function draw(inner: string, scene: 'login' | 'morning' | 'night' | 'closed' = '
 }
 function login(message = ''): void {
   if (!message) {message=sessionStorage.getItem(SIGNOUT_NOTICE_KEY)??'';sessionStorage.removeItem(SIGNOUT_NOTICE_KEY);}
-  draw(`<div class="ritual-login-copy"><h1>Welcome back</h1><p>Come on in. Your private-sync unlock comes next, if you use it.</p></div>
+  draw(`<div class="ritual-login-copy"><h1>Welcome back</h1><p>Come on in. Pick up where you left off.</p></div>
     <form id="ritual-login"><label>Email address <input name="email" type="email" autocomplete="username" inputmode="email" enterkeyhint="next" required></label>
       <label>Password <input name="password" type="password" autocomplete="current-password" enterkeyhint="go" required minlength="8"></label>
       <div class="ritual-actions"><button type="submit">Sign in</button></div></form>

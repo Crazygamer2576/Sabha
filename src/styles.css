@@ -1,7 +1,15 @@
-/* Self-hosted OFL fonts keep Devanagari and display type working offline. */
-@font-face { font-family: 'Yatra One'; src: url('./assets/fonts/YatraOne.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'Tiro Devanagari Hindi'; src: url('./assets/fonts/NotoSerifDevanagari.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'Crimson Pro'; src: url('./assets/fonts/CrimsonPro.ttf') format('truetype'); font-display: swap; }
+/* Self-hosted OFL fonts: playful English, Yatra for short Hindi display,
+   Tiro for longer Hindi reading. No font CDN or network on login. */
+@font-face { font-family:'Balsamiq Sans'; src:url('./assets/fonts/balsamiq-sans-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:'Balsamiq Sans'; src:url('./assets/fonts/balsamiq-sans-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
+@font-face { font-family:'Gabarito'; src:url('./assets/fonts/gabarito-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:'Gabarito'; src:url('./assets/fonts/gabarito-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
+@font-face { font-family:'Space Grotesk'; src:url('./assets/fonts/space-grotesk-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:'Space Grotesk'; src:url('./assets/fonts/space-grotesk-600.woff2') format('woff2'); font-weight:600; font-display:swap; }
+@font-face { font-family:'Space Grotesk'; src:url('./assets/fonts/space-grotesk-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
+@font-face { font-family:'Pixelify Sans'; src:url('./assets/fonts/pixelify-sans-400.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:'Yatra One'; src:url('./assets/fonts/YatraOne.ttf') format('truetype'); font-display:swap; }
+@font-face { font-family:'Tiro Devanagari Hindi'; src:url('./assets/fonts/NotoSerifDevanagari.ttf') format('truetype'); font-display:swap; }
 
 /* ---------------------------------------------------------------------------
    साधना · Dharma Suite
@@ -28,10 +36,11 @@
   --danger: #9a2b20;
   --line: rgba(201, 162, 39, 0.28);
   --shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
-  --title: 'Yatra One', 'Tiro Devanagari Hindi', serif;
-  --deva: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', Georgia, serif;
-  --serif: 'Crimson Pro', Georgia, serif;
-  --head: 'Comfortaa', 'Segoe UI', sans-serif;
+  --title: 'Balsamiq Sans', 'Yatra One', 'Tiro Devanagari Hindi', sans-serif;
+  --deva: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', sans-serif;
+  --serif: 'Gabarito', 'Tiro Devanagari Hindi', sans-serif;
+  --head: 'Gabarito', sans-serif;
+  --pixel: 'Pixelify Sans', 'Gabarito', sans-serif;
   --r: 10px;
   --r-sm: 6px;
   --nav-h: 58px;
@@ -894,7 +903,7 @@ body.ritual-gated .app { visibility:hidden; }
    of Sabha's ceremonial display lettering for the form. Keep the Devanagari
    mark as identity, not as the typeface for everything on the gate. */
 .ritual-layout-login,
-.sync-unlock-entry{--login-type:system-ui,-apple-system,'Segoe UI',sans-serif}
+.sync-unlock-entry{--login-type:'Gabarito',sans-serif;--login-display:'Balsamiq Sans',sans-serif}
 .ritual-layout-login .ritual-panel,
 .ritual-layout-login .ritual-scene,
 .sync-unlock-entry .sync-unlock-card{font-family:var(--login-type)}
@@ -908,17 +917,17 @@ body.ritual-gated .app { visibility:hidden; }
   display:grid;place-items:center;background:radial-gradient(circle at 38% 34%,#f6d8df,#d7bfea 60%,#a698c8);
   box-shadow:0 0 0 23px rgba(216,190,246,.07),0 0 0 49px rgba(216,190,246,.035),0 24px 60px rgba(16,13,23,.18)}
 .ritual-layout-login .ritual-login-orbit span{font:normal 76px/1 var(--login-type);color:#54436d}
-.ritual-layout-login .ritual-login-scene p{font:500 clamp(19px,2vw,24px)/1.35 var(--login-type);
+.ritual-layout-login .ritual-login-scene p{font:400 clamp(20px,2vw,25px)/1.35 var(--login-display);
   color:#f2e2ef;text-align:center;letter-spacing:-.025em}
 .ritual-layout-login .ritual-login-foot{display:block;padding:0;font:500 13px/1.5 var(--login-type);
   letter-spacing:0;color:#d8c7e4}
 .ritual-layout-login .ritual-panel{background:#231e2a}
 .ritual-layout-login .ritual-label{font:500 13px/1.4 var(--login-type);letter-spacing:0;color:#cfbde5}
 .ritual-layout-login .ritual-label span:last-child{font:500 11px/1.4 var(--login-type);letter-spacing:.035em;color:#bba9cb}
-.ritual-layout-login .ritual-login-copy h1{font:600 clamp(32px,4vw,43px)/1.14 var(--login-type);
-  letter-spacing:-.045em;color:#f8effa;margin:30px 0 10px}
+.ritual-layout-login .ritual-login-copy h1{font:700 clamp(34px,4vw,44px)/1.16 var(--login-display);
+  letter-spacing:-.018em;color:#f8effa;margin:30px 0 10px}
 .ritual-layout-login .ritual-login-copy p{font:400 15px/1.55 var(--login-type);color:#d7cbdb}
-.ritual-layout-login .ritual-panel label{font:500 14px/1.4 var(--login-type);
+.ritual-layout-login .ritual-panel label{font:400 15px/1.4 var(--login-type);
   letter-spacing:0;color:#e6dae8;margin-bottom:18px}
 .ritual-layout-login .ritual-panel input{border-radius:16px;background:#332b3a;
   border:1px solid #776980;color:#fff9ff;font:400 16px/1.4 var(--login-type)}
@@ -940,8 +949,8 @@ body.ritual-gated .app { visibility:hidden; }
 .ritual-layout-login button:focus-visible,.ritual-layout-login a:focus-visible{outline-color:#e3ceff}
 .sync-unlock-entry{background:linear-gradient(155deg,#211d2a,#30283b)}
 .sync-unlock-entry .sync-unlock-card{background:#25212d;border-color:rgba(214,191,241,.29);border-radius:28px}
-.sync-unlock-entry .sync-unlock-card h1{font:600 clamp(30px,5vw,38px)/1.15 var(--login-type);
-  letter-spacing:-.04em;color:#f7eff9}
+.sync-unlock-entry .sync-unlock-card h1{font:700 clamp(31px,5vw,40px)/1.16 var(--login-display);
+  letter-spacing:-.018em;color:#f7eff9}
 .sync-unlock-entry .sync-unlock-card .sync-eyebrow{font:550 13px/1.3 var(--login-type);letter-spacing:0;color:#d9c4f1}
 .sync-unlock-entry .sync-unlock-card .sync-intro,
 .sync-unlock-entry .sync-unlock-card .sync-manual label,
@@ -970,4 +979,295 @@ body.ritual-gated .app { visibility:hidden; }
   .ritual-layout-login .ritual-login-scene,.ritual-layout-login .ritual-login-foot{display:none}
   .sync-unlock-entry{background:#25212d}
   .sync-unlock-entry .sync-unlock-card{border-radius:0}
+}
+
+/* Sabha typography: Yatra keeps short Hindi display words, Balsamiq adds
+   hand-drawn English character, Gabarito carries every readable sentence,
+   and Pixelify is a small playful accent — never a paragraph font. Original
+   HTML documents in src/originals are intentionally outside this stylesheet. */
+.brand small,.ritual-brand small{font:400 11px/1.3 var(--head);letter-spacing:0;text-transform:none}
+.brand small{font-size:10px}
+.nav a{font-family:var(--head);font-size:12px}
+.eyebrow,.sabha-eyebrow,.sabha-card-top,.sabha-live,.ritual-kicker,
+.ritual-scene-foot,.day-head .en,.ritual-label{
+  font-family:var(--head);letter-spacing:.015em;text-transform:none}
+.eyebrow,.sabha-eyebrow,.sabha-card-top{font-size:12px;line-height:1.45}
+.ritual-kicker,.ritual-scene-foot{font-size:12px;letter-spacing:.015em}
+.ritual-scene-center p{font-family:var(--title)}
+.ritual-panel>p{font-family:var(--head);font-size:16px;line-height:1.5}
+.ritual-panel label{font:400 14px/1.4 var(--head);letter-spacing:0;text-transform:none}
+.ritual-panel input{font-family:var(--head);border-radius:14px}
+.ritual-panel button{font:700 14px/1.3 var(--head);letter-spacing:0;border-radius:999px}
+.ritual-panel button:focus-visible{outline-offset:2px}
+.sync-unlock{font-family:var(--head)}
+.sync-eyebrow{font:400 13px/1.4 var(--head);letter-spacing:0}
+.sync-unlock h1{font:700 clamp(30px,5vw,39px)/1.2 var(--title)}
+.sync-unlock button{font:700 14px/1.3 var(--head);border-radius:999px}
+.sync-unlock input{font-family:var(--head)}
+.ritual-layout-login .ritual-label,
+.ritual-layout-login .ritual-login-copy p{font-family:var(--head)}
+.ritual-layout-login .ritual-login-copy h1,
+.sync-unlock-entry .sync-unlock-card h1{font-family:var(--title)}
+.ritual-layout-login .ritual-login-scene p{font-family:var(--title)}
+.sabha-main{font-family:var(--head)}
+.sabha-heading p{font-family:var(--head)}
+.sabha-score-head{font:700 12px/1.45 var(--head);letter-spacing:0}
+.sabha-score-head span+span{font-size:11px}
+.sabha-score-line strong{font:400 38px/1 var(--pixel)}
+.sabha-score-number{font-family:var(--pixel)}
+.sabha-world span{font:400 15px/1.25 var(--pixel);letter-spacing:0;text-transform:none}
+.sabha-status-pill{font:700 12px/1.35 var(--head);letter-spacing:0;border-radius:999px}
+.sabha-task small,.sabha-day span,.sabha-day b{letter-spacing:0}
+.sabha-bigbtn,.sabha-settings button{font-family:var(--head);letter-spacing:0}
+.sabha-settings .settings-sync-tools h3{font-family:var(--title)}
+
+/* Login concept B: meet the warm Sabha shell halfway. This block is scoped
+   to account sign-in only; QR, private sync and the four originals retain
+   their existing layout while the visual direction is reviewed. */
+.ritual-layout-login{
+  --login-warm:#e9bb7d;
+  --login-ink:#f3e4cc;
+  background:#211719;
+  border:1px solid rgba(217,165,105,.38);
+  border-radius:20px;
+}
+.ritual-layout-login .ritual-scene{
+  background:radial-gradient(circle at 60% 37%,rgba(187,101,58,.2),transparent 39%),
+    linear-gradient(148deg,#4b2428 0%,#321d20 66%,#241719 100%);
+  border-color:rgba(227,178,113,.23);
+}
+.ritual-layout-login .ritual-brand{font-family:'Yatra One','Tiro Devanagari Hindi',sans-serif;color:#eac175}
+.ritual-layout-login .ritual-seal{font-family:'Yatra One','Tiro Devanagari Hindi',sans-serif;
+  border-color:#d8a94e;color:#eac175}
+.ritual-layout-login .ritual-brand small{font:400 11px/1.25 var(--head);color:#e2bd88}
+.ritual-layout-login .ritual-login-orbit{
+  background:radial-gradient(circle at 36% 33%,#a76c54,#743f39 53%,#4c292c 100%);
+  box-shadow:0 0 0 19px rgba(232,172,91,.055),0 0 0 41px rgba(232,172,91,.03),
+    inset 0 0 0 1px rgba(244,202,139,.36),0 18px 50px rgba(15,8,6,.24);
+}
+.ritual-layout-login .ritual-login-orbit span{color:#f2d49c;font:400 67px/1 'Yatra One',serif}
+.ritual-layout-login .ritual-login-scene p{color:#f3ddbb;font:700 clamp(21px,2vw,25px)/1.3 var(--title)}
+.ritual-layout-login .ritual-login-foot{color:#d5ad86}
+.ritual-layout-login .ritual-panel{background:radial-gradient(circle at 100% 0%,rgba(100,42,39,.22),transparent 58%),#21191b}
+.ritual-layout-login .ritual-label{color:#e9bc80;border-bottom:1px solid rgba(224,175,114,.22);
+  padding-bottom:15px;font:600 12px/1.4 var(--head)}
+.ritual-layout-login .ritual-label span:last-child{color:#c5a687;font:400 11px/1.4 var(--head);letter-spacing:0}
+.ritual-layout-login .ritual-login-copy h1{color:var(--login-ink);
+  font:700 clamp(32px,3.6vw,42px)/1.17 var(--title);letter-spacing:-.012em;margin:25px 0 9px}
+.ritual-layout-login .ritual-login-copy p{color:#d7c2b2;font:400 15px/1.5 var(--head);margin-bottom:22px}
+.ritual-layout-login .ritual-panel label{color:#ead7c1;font:500 14px/1.4 var(--head);margin-bottom:16px}
+.ritual-layout-login .ritual-panel input{min-height:50px;border-radius:11px;
+  background:#33262a;border:1px solid #886a64;color:#fff5e6;font:400 16px/1.4 var(--head)}
+.ritual-layout-login .ritual-panel input:focus{border-color:#e7ba82;
+  box-shadow:0 0 0 3px rgba(232,182,119,.22)}
+.ritual-layout-login .ritual-actions button{min-height:50px;border-radius:11px;
+  background:#e8bc82;border-color:#e8bc82;color:#30201a;
+  font:700 15px/1.3 var(--head);box-shadow:0 5px 17px rgba(17,9,8,.18)}
+.ritual-layout-login .ritual-actions button:hover:not(:disabled){background:#f0ce9e}
+.ritual-layout-login .ritual-login-links a,
+.ritual-layout-login .ritual-login-links button{color:#edc995;font:600 13px/1.4 var(--head)}
+.ritual-layout-login .ritual-panel>small{color:#c2afa2;font:400 12px/1.5 var(--head);
+  border-color:rgba(224,175,114,.22)}
+.ritual-layout-login .ritual-update-check{border-color:rgba(224,175,114,.22)}
+.ritual-layout-login .ritual-update-check .update-installed,
+.ritual-layout-login .ritual-update-check .update-feedback{color:#c2afa2}
+.ritual-layout-login .ritual-panel .ritual-update-check button{border:1px solid rgba(232,188,130,.52);
+  color:#edc995;border-radius:11px;background:transparent}
+.ritual-layout-login button:focus-visible,.ritual-layout-login a:focus-visible{outline-color:#ffe1a9}
+@media(max-width:500px){
+  .ritual-layout-login{border:0;border-radius:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23e0ab67' stroke-opacity='.04'%3E%3Ccircle cx='60' cy='60' r='44'/%3E%3Ccircle cx='60' cy='60' r='30'/%3E%3Ccircle cx='0' cy='0' r='30'/%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(circle at 100% 0%,rgba(110,47,38,.37),transparent 43%),
+      linear-gradient(165deg,#211516,#21191b 48%,#21191b)}
+  .ritual-layout-login .ritual-scene,
+  .ritual-layout-login .ritual-panel{background:transparent}
+  .ritual-layout-login .ritual-scene{padding-top:24px}
+  .ritual-layout-login .ritual-panel{padding-top:26px}
+  .ritual-layout-login .ritual-login-copy h1{font-size:33px;margin-top:22px}
+  .ritual-layout-login .ritual-panel>small{margin-top:18px}
+}
+
+/* Home concept A: carry the approved login's warmth and measured softness
+   into Sabha's dashboard without changing scores, QR, data or original apps.
+   Navigation overrides only apply while the Home module is mounted. */
+body:has(.module-home) .brand{font-family:'Yatra One','Tiro Devanagari Hindi',sans-serif;color:#eac175}
+body:has(.module-home) .brand small{color:#d7af81}
+body:has(.module-home) .icon-btn{border-color:rgba(232,188,130,.42);color:#eac175}
+body:has(.module-home) .nav{border-color:rgba(232,188,130,.3)}
+body:has(.module-home) .nav a[aria-current='page']{color:#e9bb7d;background:rgba(232,188,130,.075)}
+.module-home .sabha-main .sabha-heading{
+  align-items:center;gap:12px;margin-top:11px;padding:18px 18px 16px;
+  border:1px solid rgba(232,188,130,.35);border-radius:13px;
+  background:radial-gradient(circle at 90% 10%,rgba(173,93,55,.16),transparent 39%),
+    linear-gradient(130deg,#472426,#2d1d20 74%,#24191b);
+  box-shadow:0 12px 30px rgba(10,6,5,.14)
+}
+.module-home .sabha-eyebrow{font:600 13px/1.35 var(--head);letter-spacing:0;color:#e5b881}
+.module-home .sabha-heading h1{font:400 clamp(38px,5vw,56px)/1.08 'Yatra One','Tiro Devanagari Hindi',sans-serif;
+  color:#f5e2bf;letter-spacing:0;margin:8px 0 4px}
+.module-home .sabha-heading p{font:400 14px/1.4 var(--head);color:#e1cbb6}
+.module-home .sabha-accent{color:#e5b881}
+.module-home .sabha-live{font:600 12px/1.25 var(--head);letter-spacing:0;
+  border:1px solid rgba(232,188,130,.43);border-radius:10px;
+  color:#f3ddba;background:rgba(31,18,17,.56);padding:9px 10px;margin:0}
+.module-home .sabha-home-todo{border-radius:13px;border-color:rgba(232,188,130,.4);
+  background:radial-gradient(circle at 90% 0%,rgba(197,108,61,.14),transparent 42%),
+    linear-gradient(127deg,#492528,#351e21 64%,#24191b)}
+.module-home .sabha-home-todo h2{font:400 27px/1.18 'Yatra One','Tiro Devanagari Hindi',sans-serif;
+  color:#f6e4c7}
+.module-home .sabha-home-todo-heading button{min-height:40px;border-radius:10px;
+  border-color:rgba(235,192,136,.7);padding:8px 11px;color:#f2d5aa;
+  font:700 12px/1.3 var(--head)}
+.module-home .sabha-todo-message{color:#ead6c2;font:400 14px/1.5 var(--head)}
+.module-home .sabha-card-top{font:600 12px/1.35 var(--head);letter-spacing:0;color:#e9bc86}
+.module-home .sabha-card-top span:last-child{color:#c9ab94;font-weight:400}
+.module-home .sabha-score{border-radius:13px;border-color:rgba(232,188,130,.29);
+  background:linear-gradient(115deg,#302123,#241d20);padding:16px 18px;gap:10px 16px}
+.module-home .sabha-score-head{font:600 13px/1.3 var(--head);letter-spacing:0;color:#f0cb96;gap:3px}
+.module-home .sabha-score-head span+span{color:#cbb3a4;font-size:12px;font-weight:400}
+.module-home .sabha-score-line{color:#e0c9b1;font-size:13px;gap:7px}
+.module-home .sabha-score-line strong{color:#f5ddad;font:700 36px/1 var(--head);
+  font-variant-numeric:tabular-nums}
+.module-home .sabha-score-track{height:8px;background:#5b4641}
+.module-home .sabha-score-details summary{font:500 13px/1.4 var(--head);color:#ecc998}
+.module-home .sabha-card{border-radius:13px;border-color:rgba(232,188,130,.32)}
+.module-home .sabha-punch{background:radial-gradient(circle at 86% 52%,rgba(207,129,75,.19),transparent 40%),
+  linear-gradient(125deg,#50282b,#341f23 64%,#24191b)}
+.module-home .sabha-punch h2{font:700 clamp(25px,3vw,31px)/1.2 var(--title);
+  letter-spacing:-.01em;color:#f5e3c9}
+.module-home .sabha-muted{color:#edbd89;font:400 15px/1.4 var(--head)}
+.module-home .sabha-punch p{color:#e1cabc;font:400 15px/1.55 var(--head)}
+.module-home .sabha-status-pill{font:600 12px/1.35 var(--head);letter-spacing:0;
+  border-color:rgba(232,188,130,.6);border-radius:10px;background:rgba(35,22,23,.55);
+  color:#f3d3a6;max-width:100%;text-align:center}
+.module-home .sabha-world{border-radius:12px;border-color:rgba(232,188,130,.32)}
+.module-home .sabha-world span{font:700 13px/1.3 var(--head);letter-spacing:0;color:#f4d4a3}
+.module-home .sabha-world strong{font-family:'Yatra One','Tiro Devanagari Hindi',sans-serif;color:#f4e4cb}
+.module-home .sabha-world small{font:400 13px/1.35 var(--head);color:#decbbd}
+.module-home .sabha-section-head h3{color:#f4e2c5}
+.module-home .sabha-plan-copy{padding:18px;background:linear-gradient(135deg,#332123,#261d20)}
+.module-home .sabha-plan-copy p{font:400 14px/1.55 var(--head);color:#e1cbb7;margin:14px 0}
+.module-home .sabha-plan-copy button{border:1px solid #dfb57f;border-radius:10px;
+  padding:10px 12px;background:#e8bc82;color:#30201a;font:700 13px/1.35 var(--head)}
+.module-home .sabha-plan-copy button:disabled{opacity:.65;cursor:not-allowed}
+.module-home .sabha-plan-copy small{display:block;margin-top:12px;font:400 12px/1.5 var(--head);color:#ccb2a2}
+.module-home .sabha-read h3{color:#f5ddad}
+.module-home .sabha-page-row input,.module-home .sabha-page-row button,
+.module-home .sabha-night-action button{border-radius:10px}
+.module-home button:focus-visible,.module-home input:focus-visible{outline:2px solid #ffe1a9;outline-offset:2px}
+@media(max-width:600px){
+  .module-home .sabha-main .sabha-heading{padding:16px;align-items:flex-start;gap:7px}
+  .module-home .sabha-heading h1{font-size:42px}
+  .module-home .sabha-heading p{font-size:13px}
+  .module-home .sabha-live{font-size:11px;padding:8px 9px;align-self:flex-start;margin:0 0 0 auto}
+  .module-home .sabha-home-todo{padding:16px}
+  .module-home .sabha-score{padding:15px 16px}
+  .module-home .sabha-punch{padding:18px}
+  .module-home .sabha-punch-body{padding-top:15px}
+}
+
+/* Home navigation concept C: one floating outer pill with five emoji slots.
+   Only the active destination gets an inner pill and visible name. Every
+   icon-only link still has a bilingual accessible name in src/main.ts.
+   The originals remain full-screen and the approved login is untouched. */
+@media(max-width:779px){
+  body:has(.module-home){--nav-h:calc(82px + env(safe-area-inset-bottom))}
+  body:has(.module-home) .nav{
+    left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    width:min(430px,calc(100% - 20px));height:68px;
+    padding:7px;gap:4px;justify-content:space-between;
+    border:1px solid rgba(232,188,130,.54);border-radius:999px;
+    background:rgba(40,26,27,.97);
+    box-shadow:0 12px 32px rgba(12,7,6,.62),0 0 0 3px rgba(232,188,130,.045);
+    backdrop-filter:blur(14px);
+  }
+  body:has(.module-home) .nav a{
+    flex:1 1 0;min-width:0;height:100%;padding:0;position:relative;z-index:1;
+    flex-direction:row;gap:0;border:0;border-radius:999px;
+    color:#e6c5a1;font:700 14px/1.2 var(--head);
+    transition:flex .22s cubic-bezier(.2,.85,.3,1),color .18s ease,gap .22s ease;
+  }
+  body:has(.module-home) .nav a .glyph{
+    font-size:22px;line-height:1;opacity:.78;
+    transition:transform .2s cubic-bezier(.2,1.4,.4,1),opacity .15s ease;
+  }
+  body:has(.module-home) .nav a:active .glyph{transform:scale(.86)}
+  body:has(.module-home) .nav a .dev{display:none}
+  body:has(.module-home) .nav a .nav-name{
+    display:block;max-width:0;overflow:hidden;opacity:0;white-space:nowrap;
+    transform:translateX(-5px);
+    transition:max-width .22s ease,opacity .16s ease,transform .22s ease;
+  }
+  body:has(.module-home) .nav a[aria-current='page'],
+  body:has(.module-home) .nav[data-animating] a[data-motion-active]{
+    flex:2 1 0;gap:6px;color:#30201a;background:#e9bc81;
+    box-shadow:0 3px 10px rgba(13,7,6,.28);
+  }
+  body:has(.module-home) .nav a[aria-current='page'] .glyph,
+  body:has(.module-home) .nav[data-animating] a[data-motion-active] .glyph{opacity:1}
+  body:has(.module-home) .nav a[aria-current='page'] .nav-name,
+  body:has(.module-home) .nav[data-animating] a[data-motion-active] .nav-name{
+    max-width:75px;opacity:1;transform:translateX(0)
+  }
+  body:has(.module-home) .nav[data-animating] a[aria-current='page']:not([data-motion-active]){
+    flex:1 1 0;gap:0;color:#e6c5a1;background:transparent;box-shadow:none;
+  }
+  body:has(.module-home) .nav[data-animating] a[aria-current='page']:not([data-motion-active]) .nav-name{
+    max-width:0;opacity:0;transform:translateX(-5px);transition:opacity .07s ease,max-width .22s ease,transform .22s ease
+  }
+  body:has(.module-home) .nav[data-animating] a[data-motion-active] .glyph{
+    animation:sabha-nav-pop .24s ease-out both
+  }
+  body:has(.module-home) .nav.motion-ready .nav-selection{
+    display:block;position:absolute;z-index:0;top:7px;bottom:7px;
+    border-radius:999px;background:#e9bc81;
+    box-shadow:0 3px 10px rgba(13,7,6,.28);pointer-events:none;
+  }
+  body:has(.module-home) .nav.motion-ready a[aria-current='page'],
+  body:has(.module-home) .nav.motion-ready[data-animating] a[data-motion-active]{
+    background:transparent;box-shadow:none;
+  }
+  body:has(.module-home) .nav a:focus-visible{outline:2px solid #ffe1a9;outline-offset:2px}
+  body:has(.module-home) .nav.nav-measuring a,
+  body:has(.module-home) .nav.nav-measuring a .nav-name{transition:none!important}
+}
+.nav-selection{display:none}
+@keyframes sabha-nav-pop{0%{transform:scale(.87)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  body:has(.module-home) .nav a,body:has(.module-home) .nav a .glyph,
+  body:has(.module-home) .nav a .nav-name{transition:none;animation:none}
+}
+
+/* Home type study: clean geometric English sans rather than handwritten
+   display headings. Hindi titles keep Yatra One. The locked login is untouched. */
+.module-home .sabha-punch h2,
+.module-home .sabha-section-head h3{
+  font-family:'Gabarito',sans-serif;
+  font-weight:700;
+  letter-spacing:-.025em;
+}
+.module-home .sabha-read h3,
+.module-home .sabha-score-number{font-family:'Gabarito',sans-serif;font-weight:700}
+
+/* Home type study 2: Gabarito was still visibly round at display sizes.
+   Space Grotesk gives English headings, labels and reading copy squarer
+   terminals and a more restrained rhythm. This is Home-only: the approved
+   login, Hindi Yatra headings, original HTML apps and native UI stay put. */
+.module-home{--head:'Space Grotesk','Gabarito',sans-serif;
+  --title:'Space Grotesk','Yatra One','Tiro Devanagari Hindi',sans-serif}
+.module-home .sabha-punch h2,
+.module-home .sabha-section-head h3,
+.module-home .sabha-read h3,
+.module-home .sabha-score-number{font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-.025em}
+.module-home .sabha-eyebrow{font-family:'Space Grotesk','Yatra One','Tiro Devanagari Hindi',sans-serif}
+.module-home .sabha-heading p{font-family:'Space Grotesk','Tiro Devanagari Hindi',sans-serif}
+body:has(.module-home) .brand small,
+body:has(.module-home) .nav a{font-family:'Space Grotesk',sans-serif}
+@media(min-width:361px) and (max-width:600px){
+  /* Longer, squared-off English labels should not push the Home clock onto
+     a second line on ordinary phones. Very narrow phones keep natural wrap. */
+  .module-home .sabha-main .sabha-heading{position:relative}
+  .module-home .sabha-heading>div:first-child{width:100%}
+  .module-home .sabha-live{position:absolute;top:16px;right:16px}
 }

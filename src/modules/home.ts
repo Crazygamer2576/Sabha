@@ -107,7 +107,7 @@ function scoreAtTop(score:ScorePreview|null):string {
   const {sections,total,week}=score.score;
   const percent=Math.max(0,Math.min(100,total));
   return `<section class="sabha-score" aria-label="Weekly score estimate">
-    <div class="sabha-score-head"><span>THIS WEEK · ${esc(week)}</span><span>ESTIMATE${score.issues.length?' · PARTIAL DATA':''}</span></div>
+    <div class="sabha-score-head"><span>This week · ${esc(week)}</span><span>Estimate${score.issues.length?' · partial data':''}</span></div>
     <div class="sabha-score-line"><strong>${total}</strong><span>/ 100 points</span><div class="sabha-score-track" role="progressbar" aria-label="Weekly score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div></div>
     <details class="sabha-score-details"><summary>Score details${score.issues.length?' · check data':''}</summary>
       <div class="sabha-score-breakdown"><span>Tasks ${sections.tasks}/40</span><span>Morning ${sections.punch}/20</span><span>Night ${sections.night}/15</span><span>Diary ${sections.journal}/10</span><span>Reading &amp; writing ${sections.book}/10</span><span>Plan ${sections.plan}/5</span></div>
@@ -122,7 +122,7 @@ function todoAtTop(day:HomeTodoDay|null,error:string,busy:boolean,preview:boolea
   const done=tasks.filter(task=>task.done).length;
   const canTick=!preview && !!day && syncIsUnlocked() && !busy;
   return `<section class="sabha-card sabha-home-todo" aria-label="Today's original To-Do">
-    <div class="sabha-card-top"><span>TODAY · ORIGINAL TO-DO</span><span>${error?'CHECK DATA':preview?'LOCAL PREVIEW':`${done} / ${tasks.length} DONE`}</span></div>
+    <div class="sabha-card-top"><span>Today · original To-Do</span><span>${error?'Check data':preview?'Local preview':`${done} / ${tasks.length} done`}</span></div>
     <div class="sabha-home-todo-heading"><h2>आज के कर्म</h2><button data-action="go" data-to="karm">Open To-Do ↗</button></div>
     ${error?`<p class="sabha-todo-message" role="alert">${esc(error)}</p>`:
       preview?'<p class="sabha-todo-message">No account tasks are shown in this local preview.</p>':
@@ -144,31 +144,31 @@ function view(pages: number, score:ScorePreview|null,todo:HomeTodoDay|null,todoE
   const missed = !preview && missedMorningToday();
   const late = punch ? istClock(punch.recorded_at) > '05:35' : false;
   return `<div class="sabha-main">${preview ? '<div class="sabha-preview-note"><strong>Local preview only.</strong> No QR check-in or cloud sync has been saved. Anything you write stays in this preview browser and could be lost if its address changes. Do not use this as your only copy. Refresh the page to leave the preview.</div>' : ''}
-    <div class="sabha-heading"><div><div class="sabha-eyebrow">YOUR DAY · दिन की शुरुआत</div><h1>सुप्रभात<span class="sabha-accent">.</span></h1>
+    <div class="sabha-heading"><div><div class="sabha-eyebrow">A fresh page · दिन की शुरुआत</div><h1>सुप्रभात<span class="sabha-accent">.</span></h1>
       <p>${esc(longDate(today))}</p></div><div class="sabha-live"><span class="sabha-dot"></span><span class="sabha-clock">${timeNow()}</span> IST</div></div>
     ${todoAtTop(todo,todoError,todoBusy,preview)}
     ${scoreAtTop(score)}
     <div class="sabha-grid"><section class="sabha-primary">
-      <div class="sabha-card sabha-punch"><div class="sabha-card-top"><span>01 / MORNING CHECK-IN · ANDROID ONLY</span><span>WAKE TARGET 05:30 · PUNCH BY 05:35</span></div>
+      <div class="sabha-card sabha-punch"><div class="sabha-card-top"><span>Morning check-in · Android only</span><span>Wake target 05:30 · check-in goal 05:35</span></div>
         <div class="sabha-punch-body"><div><div class="sabha-muted">Your first commitment</div>
           <h2>${preview ? 'Take a look around.' : punch ? 'You showed up.' : missed ? 'Morning missed. Continue your day.' : configured ? 'The day begins here.' : 'Account setup pending.'}</h2>
           <p>${preview ? 'This is an unsynced local preview for tonight. Return for a real morning QR check-in during the allowed window.' : punch ? `Your <strong>server-confirmed</strong> phone punch-in was ${esc(istClock(punch.recorded_at))} IST${late ? ' · after 05:35' : ''}.` : missed ? 'Morning check-in was missed. Sabha is open without a morning receipt; morning points are <strong>0</strong>.' : configured && !onAndroid ? 'Website sign-in and private sync never count as a punch-in. Use the Android app to record a morning ritual.' : configured ? 'Use the Android morning ritual before the cutoff. No camera frame is uploaded.' : 'Account sync is not configured yet. No punch-in can be recorded.'}</p></div>
-          <span class="sabha-status-pill">${preview ? 'LOCAL PREVIEW · NOT CHECKED IN' : punch ? '✓ SYNCED CHECK-IN' : missed ? 'MORNING MISSED · 0 POINTS' : configured && !onAndroid ? 'WEBSITE OPEN · NO PUNCH RECORDED' : configured ? 'PHONE PUNCH PENDING' : 'NOT ACTIVE YET'}</span></div>
+          <span class="sabha-status-pill">${preview ? 'Local preview · not checked in' : punch ? '✓ Synced check-in' : missed ? 'Morning missed · 0 points' : configured && !onAndroid ? 'Website open · no punch recorded' : configured ? 'Phone punch pending' : 'Not active yet'}</span></div>
       </div>
-      <div class="sabha-worlds"><div class="sabha-section-head"><div><span class="sabha-eyebrow">YOUR FOUR SPACES</span><h3>The original apps.</h3></div></div>
+      <div class="sabha-worlds"><div class="sabha-section-head"><div><span class="sabha-eyebrow">Your four spaces</span><h3>The original apps.</h3></div></div>
         <div class="sabha-world-grid">
-          <button class="sabha-world story" data-action="go" data-to="kahaani"><span>01 / REFLECT</span><strong>आज की कहानी</strong><small>Your original diary.</small><i>↗</i></button>
-          <button class="sabha-world actions" data-action="go" data-to="karm"><span>02 / ACT</span><strong>आज के कर्म</strong><small>Your original To-Do.</small><i>↗</i></button>
-          <button class="sabha-world time" data-action="go" data-to="yatra"><span>03 / PLAN</span><strong>साप्ताहिक योजना</strong><small>Your original weekly planner.</small><i>↗</i></button>
-          <button class="sabha-world book" data-action="go" data-to="kathaa"><span>04 / WRITE</span><strong>कथा</strong><small>Your original Kathaa.</small><i>↗</i></button>
+          <button class="sabha-world story" data-action="go" data-to="kahaani"><span>Reflect</span><strong>आज की कहानी</strong><small>Your original diary.</small><i>↗</i></button>
+          <button class="sabha-world actions" data-action="go" data-to="karm"><span>Do</span><strong>आज के कर्म</strong><small>Your original To-Do.</small><i>↗</i></button>
+          <button class="sabha-world time" data-action="go" data-to="yatra"><span>Plan</span><strong>साप्ताहिक योजना</strong><small>Your original weekly planner.</small><i>↗</i></button>
+          <button class="sabha-world book" data-action="go" data-to="kathaa"><span>Write</span><strong>कथा</strong><small>Your original Kathaa.</small><i>↗</i></button>
         </div></div>
-      <div class="sabha-card sabha-plan-copy"><div class="sabha-card-top"><span>PLANNER → TO-DO</span><span>ONE-WAY · EXPLICIT</span></div>
-        <p>After saving this week's battles in the original Planner, copy unfinished tasks to their dated original To-Do lists. Existing tasks and Planner checkboxes stay unchanged; your To-Do receives an encrypted local backup first.</p>
+      <div class="sabha-card sabha-plan-copy"><div class="sabha-card-top"><span>Planner → To-Do</span><span>One-way · your choice</span></div>
+        <p>Copy unfinished Planner battles into the dated original To-Do lists. Existing tasks and Planner checkboxes stay as they are. Your To-Do gets an encrypted local backup first.</p>
         <button data-action="copy-plan" ${preview||!configured?'disabled':''}>Copy current Planner week to To-Do</button>
         <small>Repeating this skips linked tasks. Diary's tomorrow vow already links to To-Do. This does not prove completion time or enforce a restriction.</small>
       </div>
     </section><aside class="sabha-side">
-      <div class="sabha-card sabha-read"><div class="sabha-card-top"><span>PHYSICAL READING</span><span>50 PAGES / DAY</span></div>
+      <div class="sabha-card sabha-read"><div class="sabha-card-top"><span>Physical reading</span><span>50 pages / day</span></div>
         <h3>${Math.min(50, pages)}<small> / 50 pages logged</small></h3><p>Record physical pages when you read. ${pageSyncConfigured ? `Encrypted account sync: ${esc(pageSyncStatus())}. Self-report is not proof of reading.` : 'This count is stored on this device only and is not part of cloud sync.'}</p>
         <form class="sabha-page-row"><input type="number" id="pages-today" min="0" max="500" step="1" enterkeyhint="done" required value="${pages}" aria-label="Physical pages read today"/><button type="submit" data-action="pages">Save pages</button></form>
       </div>

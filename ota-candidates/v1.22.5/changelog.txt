@@ -1,0 +1,9 @@
+Sabha 1.22.5
+
+• A refreshed Sabha login keeps the approved warmer, more relaxed design.
+• Home uses squarer Space Grotesk lettering and a five-emoji navigation pill. The selected tab expands to show its name; navigation motion respects reduced-motion settings.
+• Scheduled task reminders have a new call-style screen for Answer and Decline. Answer still reads the task aloud; the reminder ringtone and dismissal behavior remain.
+• Before downloading an Android update, Sabha now shows this release's actual changes. The in-app APK download screen has clearer progress, file-check status, and Cancel.
+• APK size, checksum, package, version, and installed signer are still checked before Android asks for installation approval. An update does not intentionally clear your saved app data.
+
+The four original templates are unchanged. Server-verified QR biometric enrollment is not fixed in this release; QR punch fallback and manual private-sync passphrase remain available. The newly designed native reminder and update screens take effect after this version is installed.

@@ -1,0 +1,16 @@
+{
+  "package": "app.sabha.personal",
+  "version": "1.22.5",
+  "versionCode": 1022005,
+  "changelog": "Sabha 1.22.5\n\n• A refreshed Sabha login keeps the approved warmer, more relaxed design.\n• Home uses squarer Space Grotesk lettering and a five-emoji navigation pill. The selected tab expands to show its name; navigation motion respects reduced-motion settings.\n• Scheduled task reminders have a new call-style screen for Answer and Decline. Answer still reads the task aloud; the reminder ringtone and dismissal behavior remain.\n• Before downloading an Android update, Sabha now shows this release's actual changes. The in-app APK download screen has clearer progress, file-check status, and Cancel.\n• APK size, checksum, package, version, and installed signer are still checked before Android asks for installation approval. An update does not intentionally clear your saved app data.\n\nThe four original templates are unchanged. Server-verified QR biometric enrollment is not fixed in this release; QR punch fallback and manual private-sync passphrase remain available. The newly designed native reminder and update screens take effect after this version is installed.",
+  "arm64_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.5/sabha-arm64-v8a.apk",
+  "arm32_url": "https://github.com/Crazygamer2576/Sabha/releases/download/v1.22.5/sabha-armeabi-v7a.apk",
+  "sha256": {
+    "arm64-v8a": "b4025fac1f6a7014ea98d15ff348b2762da343b034d3f5046cc926a3ba9a29a6",
+    "armeabi-v7a": "b4025fac1f6a7014ea98d15ff348b2762da343b034d3f5046cc926a3ba9a29a6"
+  },
+  "size": {
+    "arm64-v8a": 5300633,
+    "armeabi-v7a": 5300633
+  }
+}

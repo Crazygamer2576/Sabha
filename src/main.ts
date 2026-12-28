@@ -4,6 +4,7 @@ import { Store, STORE_KEY } from './core/store';
 import { istDate } from './core/dates';
 import { rollForward } from './domain/rollover';
 import { ROUTES, startRouter, goBackInSabha } from './shell/router';
+import { installHomeNavMotion } from './shell/nav-motion';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { esc, toast } from './ui/dom';
@@ -18,8 +19,8 @@ function buildShell(): void {
   const nav = document.getElementById('nav');
   if (!nav) return;
   nav.innerHTML = ROUTES.filter((r) => r.inNav)
-    .map((r) => `<a href="#/${r.id}" data-route="${r.id}"><span class="glyph" aria-hidden="true">${r.glyph}</span><span class="dev">${esc(r.dev)}</span><span>${esc(r.en)}</span></a>`)
-    .join('');
+    .map((r) => `<a href="#/${r.id}" data-route="${r.id}" aria-label="${esc(r.en)} · ${esc(r.dev)}"><span class="glyph" aria-hidden="true">${r.glyph}</span><span class="dev" aria-hidden="true">${esc(r.dev)}</span><span class="nav-name" aria-hidden="true">${esc(r.en)}</span></a>`)
+    .join('') + '<span class="nav-selection" aria-hidden="true"></span>';
 }
 
 function showDamagedSuite(root:HTMLElement,reason:string):void {
@@ -90,6 +91,8 @@ function boot(): void {
   startReminderBridge();
   const root = document.getElementById('root');
   if (!root) return;
+  const nav = document.getElementById('nav');
+  if (nav) installHomeNavMotion(nav, root);
   let store: Store | null = null;
   let signedOut = false;
   let rerenderRouter: (() => void) | undefined;

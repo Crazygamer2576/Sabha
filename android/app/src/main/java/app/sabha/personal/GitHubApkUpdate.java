@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -253,6 +254,17 @@ final class GitHubApkUpdate {
         TextView status=content.findViewById(R.id.sabha_update_status);
         TextView value=content.findViewById(R.id.sabha_update_percent);
         Button cancel=content.findViewById(R.id.sabha_update_cancel);
+        TextView nextStep=content.findViewById(R.id.sabha_update_next_step);
+        // Match the owner's approved warm update preview. Fonts are local;
+        // a missing font must never prevent a verified APK from updating.
+        try{
+            Typeface body=Typeface.createFromAsset(activity.getAssets(),"fonts/space-grotesk-regular.ttf");
+            Typeface strong=Typeface.createFromAsset(activity.getAssets(),"fonts/space-grotesk-semibold.ttf");
+            content.<TextView>findViewById(R.id.sabha_update_title).setTypeface(strong);
+            content.<TextView>findViewById(R.id.sabha_update_notice).setTypeface(body);
+            version.setTypeface(body);status.setTypeface(body);nextStep.setTypeface(body);
+            cancel.setTypeface(strong);value.setTypeface(strong);
+        }catch(RuntimeException ignored){/* keep platform typeface rather than blocking a verified update */}
         version.setText(String.format(Locale.ROOT,"Version %s · %.1f MB",feed.version,asset.size/1048576.0));
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         AlertDialog dialog=new AlertDialog.Builder(activity).setView(content).create();
@@ -272,6 +284,7 @@ final class GitHubApkUpdate {
                         value.setText(String.format(Locale.ROOT,"%d%%",shown));
                         String phase=shown>=100?"Checking your download…":"Downloading your update…";
                         if(!phase.contentEquals(status.getText()))status.setText(phase);
+                        nextStep.setText(shown>=100?"Verifying before install":"File check comes next");
                     });}
                     public boolean cancelled(){return cancelled.get();}
                 });
@@ -291,6 +304,33 @@ final class GitHubApkUpdate {
             }finally{if(cancelled.get())activity.runOnUiThread(dialog::dismiss);}
         },"Sabha-GitHub-APK-download").start();
     }
+    /** The offer shows the exact, bounded feed changelog as plain text. It
+     * never substitutes the sample bullets from a design mockup. */
+    private static void offer(Activity activity,Feed feed,Asset asset){
+        View content=LayoutInflater.from(activity).inflate(R.layout.sabha_update_offer,null);
+        TextView notes=content.findViewById(R.id.sabha_offer_notes);
+        TextView version=content.findViewById(R.id.sabha_offer_version);
+        Button later=content.findViewById(R.id.sabha_offer_later);
+        Button update=content.findViewById(R.id.sabha_offer_update);
+        notes.setText(feed.changelog); // No HTML or generated claims; user can scroll the real notes.
+        version.setText(String.format(Locale.ROOT,"Sabha %s · %.1f MB",feed.version,asset.size/1048576.0));
+        try{
+            Typeface body=Typeface.createFromAsset(activity.getAssets(),"fonts/space-grotesk-regular.ttf");
+            Typeface strong=Typeface.createFromAsset(activity.getAssets(),"fonts/space-grotesk-semibold.ttf");
+            notes.setTypeface(body);version.setTypeface(body);
+            content.<TextView>findViewById(R.id.sabha_offer_eyebrow).setTypeface(strong);
+            content.<TextView>findViewById(R.id.sabha_offer_title).setTypeface(strong);
+            content.<TextView>findViewById(R.id.sabha_offer_safety).setTypeface(body);
+            later.setTypeface(strong);update.setTypeface(strong);
+        }catch(RuntimeException ignored){/* native sans-serif remains legible */}
+        AlertDialog dialog=new AlertDialog.Builder(activity).setView(content).create();
+        dialog.setOnDismissListener(d->PROMPT_VISIBLE.set(false));
+        later.setOnClickListener(v->dialog.dismiss());
+        update.setOnClickListener(v->{dialog.dismiss();download(activity,feed,asset);});
+        dialog.show();
+        Window window=dialog.getWindow();
+        if(window!=null)window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+    }
     /** Background thread only. Called at startup or by the Settings button. */
     static String checkAndPrompt(Activity activity){
         if(!configured())return "disabled";
@@ -307,15 +347,8 @@ final class GitHubApkUpdate {
             if(asset==null)return "unavailable";
             onUi(activity,()->{
                 if(!activity.hasWindowFocus()||!PROMPT_VISIBLE.compareAndSet(false,true))return;
-                try{
-                    AlertDialog dialog=new AlertDialog.Builder(activity)
-                        .setTitle("Sabha "+feed.version+" is available")
-                        .setMessage(feed.changelog+"\n\nDownload the verified APK for this phone? Android will ask before updating. No app data will be cleared by Sabha.")
-                        .setNegativeButton("Later",null)
-                        .setPositiveButton("Update",(d,w)->download(activity,feed,asset)).create();
-                    dialog.setOnDismissListener(d->PROMPT_VISIBLE.set(false));
-                    dialog.show();
-                }catch(RuntimeException error){PROMPT_VISIBLE.set(false);}
+                try{offer(activity,feed,asset);}
+                catch(RuntimeException error){PROMPT_VISIBLE.set(false);}
             });
             return "offered";
         }catch(Exception error){return "unavailable";}
